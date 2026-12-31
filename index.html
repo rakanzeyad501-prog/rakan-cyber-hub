@@ -1,0 +1,1786 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="RAKAN Cyber Hub — نسخة الويب: أدوات أمنية حقيقية تعمل من المتصفح" />
+<link rel="icon" href="data:," />
+<title>RAKAN Cyber Hub — نسخة الويب</title>
+<style>
+  :root{
+    --bg:#050b18; --bg2:#081226; --panel:#0a152c; --panel2:#0d1a36;
+    --line:#1c2c50; --line2:#2a3f6e;
+    --gold:#d9a93c; --gold2:#f2cd72; --gold-dim:#8a6d24;
+    --teal:#2dd4bf; --red:#f87171; --amber:#fbbf24; --green:#34d399;
+    --text:#e8edf7; --muted:#94a3c0; --faint:#64748f;
+    --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,"Liberation Mono",monospace;
+    --sans:"Segoe UI",system-ui,-apple-system,Tahoma,Arial,sans-serif;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:var(--sans); color:var(--text); background:var(--bg);
+    background-image:
+      radial-gradient(900px 420px at 85% -10%, rgba(217,169,60,.10), transparent 60%),
+      radial-gradient(800px 500px at 0% 0%, rgba(45,212,191,.06), transparent 55%),
+      linear-gradient(rgba(42,63,110,.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(42,63,110,.14) 1px, transparent 1px);
+    background-size:auto,auto,44px 44px,44px 44px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    min-height:100vh;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+  .ltr{direction:ltr;unicode-bidi:isolate;font-family:var(--mono);font-size:.92em;word-break:break-all}
+  button,input,select,textarea{font-family:inherit}
+  button,[role="button"],select,input:not([type="checkbox"]){min-height:40px}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  /* ---------- header ---------- */
+  header.top{
+    border:1px solid var(--line); border-radius:18px; padding:22px 22px 18px;
+    background:linear-gradient(160deg, rgba(13,26,54,.92), rgba(8,18,38,.92));
+    position:relative; overflow:hidden;
+  }
+  header.top::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;
+    background:linear-gradient(180deg,var(--gold2),var(--gold-dim))}
+  .brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand .shield{flex:0 0 auto;width:52px;height:52px;border:1px solid var(--gold-dim);border-radius:14px;
+    display:grid;place-items:center;background:rgba(217,169,60,.08);color:var(--gold2)}
+  .brand .shield svg{width:30px;height:30px}
+  .brand h1{margin:0;font-size:clamp(22px,4.5vw,32px);letter-spacing:.5px;line-height:1.15}
+  .brand h1 .gold{color:var(--gold2)}
+  .brand .sub{color:var(--muted);margin-top:3px;font-size:14px}
+  .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);
+    margin-inline-end:6px;box-shadow:0 0 8px var(--green);vertical-align:middle}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .stat{flex:1 1 150px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:rgba(5,11,24,.55)}
+  .stat b{display:block;font-size:22px;color:var(--gold2);font-family:var(--mono);line-height:1.2}
+  .stat span{color:var(--muted);font-size:12.5px}
+  .honest{margin-top:14px;color:var(--muted);font-size:13.5px;line-height:1.8}
+  .honest b{color:var(--gold2)}
+
+  /* ---------- tabs + search ---------- */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0 14px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 auto}
+  .tab{border:1px solid var(--line2);background:var(--panel);color:var(--muted);
+    padding:8px 16px;border-radius:999px;cursor:pointer;font-size:14.5px;font-weight:600;transition:.15s}
+  .tab:hover{color:var(--text);border-color:var(--gold-dim)}
+  .tab.active{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1206;border-color:var(--gold)}
+  .tab .n{font-family:var(--mono);font-size:12px;opacity:.75;margin-inline-start:4px}
+  .search{flex:0 1 260px;min-width:180px}
+  .search input{width:100%}
+
+  input[type="text"],input[type="password"],input[type="url"],select,textarea{
+    background:#060f22;border:1px solid var(--line2);color:var(--text);
+    border-radius:10px;padding:10px 12px;font-size:15px;width:100%}
+  input::placeholder,textarea::placeholder{color:var(--faint)}
+  input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none;
+    box-shadow:0 0 0 3px rgba(217,169,60,.18)}
+  textarea{resize:vertical;line-height:1.7}
+  select{cursor:pointer}
+  label.f{display:block;margin-bottom:12px}
+  label.f>span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600}
+  .hint{font-size:12.5px;color:var(--faint);line-height:1.7;margin-top:6px}
+  .warn-note{font-size:13px;color:var(--amber);line-height:1.8;background:rgba(251,191,36,.07);
+    border:1px solid rgba(251,191,36,.35);border-radius:10px;padding:9px 12px;margin-bottom:12px}
+  .info-note{font-size:13px;color:var(--muted);line-height:1.8;background:rgba(45,212,191,.05);
+    border:1px solid rgba(45,212,191,.28);border-radius:10px;padding:9px 12px;margin-bottom:12px}
+
+  .btn{border:1px solid var(--gold-dim);cursor:pointer;border-radius:10px;padding:10px 20px;
+    font-size:15px;font-weight:700;background:linear-gradient(180deg,var(--gold2),var(--gold));
+    color:#1a1206;transition:.15s;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+  .btn:hover:not(:disabled){filter:brightness(1.08)}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .btn.ghost{background:transparent;color:var(--gold2);border-color:var(--line2)}
+  .btn.ghost:hover:not(:disabled){border-color:var(--gold-dim);filter:none}
+  .btn.small{padding:6px 14px;font-size:13.5px;min-height:36px}
+  .spinner{width:16px;height:16px;border:2px solid rgba(26,18,6,.35);border-top-color:#1a1206;
+    border-radius:50%;animation:spin .7s linear infinite;flex:0 0 auto}
+  .btn.ghost .spinner{border-color:rgba(242,205,114,.3);border-top-color:var(--gold2)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto} .spinner{animation-duration:1.6s}
+    *{transition:none !important}
+  }
+
+  /* ---------- workspace ---------- */
+  #workspace{display:none;border:1px solid var(--gold-dim);border-radius:18px;
+    background:linear-gradient(170deg,var(--panel2),var(--panel));padding:20px;margin-bottom:22px;
+    box-shadow:0 18px 50px rgba(0,0,0,.45)}
+  #workspace.open{display:block}
+  .ws-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .ws-head .ic{width:44px;height:44px;flex:0 0 auto;border:1px solid var(--gold-dim);border-radius:12px;
+    display:grid;place-items:center;color:var(--gold2);background:rgba(217,169,60,.08)}
+  .ws-head .ic svg{width:24px;height:24px}
+  .ws-head h2{margin:0;font-size:20px;flex:1}
+  .ws-desc{color:var(--muted);font-size:14px;line-height:1.85;margin:0 0 16px}
+  .tool-panel{display:none}
+  .tool-panel.active{display:block}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .row .grow{flex:1 1 240px}
+  .row label.f{margin-bottom:0}
+  .checks{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+  .check{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);
+    border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px;min-height:40px;background:#060f22}
+  .check input{width:18px;height:18px;accent-color:var(--gold);cursor:pointer;margin:0}
+  .check:has(input:checked){border-color:var(--gold-dim);color:var(--gold2)}
+  input[type="range"]{width:100%;accent-color:var(--gold);height:36px;cursor:pointer}
+
+  .result{margin-top:16px}
+  .result:empty{display:none}
+  .box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:rgba(5,11,24,.6);margin-top:12px}
+  .box h3{margin:0 0 10px;font-size:15px;color:var(--gold2)}
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px}
+  .kv .item{border-bottom:1px dashed rgba(42,63,110,.5);padding:7px 0}
+  .kv .k{color:var(--faint);font-size:12px;display:block;margin-bottom:2px}
+  .kv .v{font-size:14.5px;word-break:break-word}
+  .err{border:1px solid rgba(248,113,113,.5);background:rgba(248,113,113,.08);color:#fecaca;
+    border-radius:12px;padding:12px 16px;line-height:1.8;font-size:14px;margin-top:12px}
+  .ok{border:1px solid rgba(52,211,153,.5);background:rgba(52,211,153,.08);color:#a7f3d0;
+    border-radius:12px;padding:12px 16px;line-height:1.8;font-size:14px;margin-top:12px}
+  pre.raw{direction:ltr;text-align:left;font-family:var(--mono);font-size:12.5px;line-height:1.65;
+    background:#040a18;border:1px solid var(--line);border-radius:10px;padding:12px;
+    overflow-x:auto;white-space:pre-wrap;word-break:break-all;color:#b8c7e6;margin:0}
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:480px}
+  th,td{padding:9px 12px;text-align:right;border-bottom:1px solid rgba(28,44,80,.7);vertical-align:top}
+  th{color:var(--gold2);background:rgba(217,169,60,.06);font-size:12.5px;white-space:nowrap}
+  td.mono{font-family:var(--mono);direction:ltr;text-align:left;word-break:break-all;font-size:12.5px}
+  tr:last-child td{border-bottom:none}
+
+  .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+  .badge.pass{background:rgba(52,211,153,.14);color:var(--green);border:1px solid rgba(52,211,153,.45)}
+  .badge.warn{background:rgba(251,191,36,.12);color:var(--amber);border:1px solid rgba(251,191,36,.45)}
+  .badge.fail{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.45)}
+  .badge.info{background:rgba(45,212,191,.1);color:var(--teal);border:1px solid rgba(45,212,191,.4)}
+  .badge.local{background:rgba(148,163,192,.12);color:var(--muted);border:1px solid var(--line2)}
+  .badge.gold{background:rgba(217,169,60,.14);color:var(--gold2);border:1px solid var(--gold-dim)}
+
+  .score-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .score-num{font-family:var(--mono);font-size:52px;font-weight:800;line-height:1;min-width:110px;text-align:center}
+  .score-num small{display:block;font-size:12px;color:var(--muted);font-family:var(--sans);margin-top:6px;font-weight:600}
+  .score-side{flex:1 1 260px}
+  .meter{height:14px;border-radius:999px;background:#060f22;border:1px solid var(--line2);overflow:hidden}
+  .meter>i{display:block;height:100%;border-radius:999px;transition:width .6s ease}
+  .verdict{font-size:18px;font-weight:800;margin-bottom:8px}
+  ul.reasons{margin:0;padding:0;list-style:none}
+  ul.reasons li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;
+    border-bottom:1px dashed rgba(42,63,110,.5);font-size:14px;line-height:1.75}
+  ul.reasons li:last-child{border-bottom:none}
+  ul.reasons .pts{font-family:var(--mono);font-size:12px;flex:0 0 auto;margin-top:3px;
+    border:1px solid var(--line2);border-radius:6px;padding:1px 7px;color:var(--muted)}
+  ul.reasons li.bad .pts{color:var(--red);border-color:rgba(248,113,113,.5)}
+  ul.reasons li.good .pts{color:var(--green);border-color:rgba(52,211,153,.5)}
+  .check-row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;
+    border-bottom:1px dashed rgba(42,63,110,.5)}
+  .check-row:last-child{border-bottom:none}
+  .check-row .body{flex:1;min-width:0}
+  .check-row .name{font-weight:700;font-size:14.5px}
+  .check-row .detail{color:var(--muted);font-size:13px;line-height:1.75;margin-top:2px;word-break:break-word}
+  .grade{font-family:var(--mono);font-size:64px;font-weight:800;line-height:1;color:var(--gold2);
+    border:2px solid var(--gold-dim);border-radius:16px;width:104px;height:104px;
+    display:grid;place-items:center;background:rgba(217,169,60,.07);flex:0 0 auto}
+  .out-row{display:flex;gap:8px;align-items:stretch}
+  .out-row input{flex:1;font-family:var(--mono);direction:ltr;text-align:left;font-size:14px}
+  .hash-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed rgba(42,63,110,.5);flex-wrap:wrap}
+  .hash-row:last-child{border-bottom:none}
+  .hash-row .alg{font-family:var(--mono);color:var(--gold2);font-weight:700;flex:0 0 92px;font-size:13.5px}
+  .hash-row code{flex:1 1 240px;font-family:var(--mono);font-size:12px;direction:ltr;text-align:left;
+    word-break:break-all;color:#b8c7e6}
+
+  /* ---------- cards grid ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px}
+  .card{border:1px solid var(--line);border-radius:var(--radius);padding:18px;
+    background:linear-gradient(165deg,var(--panel2),var(--panel));cursor:pointer;
+    text-align:right;color:var(--text);width:100%;display:block;transition:.15s;position:relative}
+  .card:hover{border-color:var(--gold-dim);transform:translateY(-2px)}
+  .card.selected{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 12px 34px rgba(0,0,0,.4)}
+  .card .ic{width:46px;height:46px;border:1px solid var(--line2);border-radius:12px;display:grid;
+    place-items:center;color:var(--gold2);background:rgba(217,169,60,.07);margin-bottom:12px}
+  .card .ic svg{width:25px;height:25px}
+  .card h3{margin:0 0 6px;font-size:16.5px}
+  .card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.8;min-height:48px}
+  .card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px}
+  .card .open{color:var(--gold2);font-size:13.5px;font-weight:700}
+  .card.local-card{opacity:.88}
+  .card.local-card .ic{color:var(--muted);background:rgba(148,163,192,.06)}
+  .card.hidden{display:none}
+  .empty-grid{display:none;text-align:center;color:var(--muted);padding:44px 16px;
+    border:1px dashed var(--line2);border-radius:var(--radius);line-height:1.9}
+  .empty-grid.show{display:block}
+
+  footer{margin-top:34px;border-top:1px solid var(--line);padding-top:16px;
+    color:var(--faint);font-size:12.5px;line-height:2}
+  footer .ltr{font-size:11.5px}
+  #toast{position:fixed;bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    inset-inline-start:50%;transform:translateX(50%) translateY(20px);background:#0d1a36;color:var(--text);
+    border:1px solid var(--gold-dim);border-radius:12px;padding:11px 20px;font-size:14px;font-weight:600;
+    opacity:0;pointer-events:none;transition:.25s;z-index:60;box-shadow:0 14px 40px rgba(0,0,0,.55);
+    max-width:calc(100vw - 32px);text-align:center}
+  [dir="rtl"] #toast{transform:translateX(-50%) translateY(20px)}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:600px){
+    .wrap{padding:14px 12px 40px}
+    header.top{padding:18px 16px 14px}
+    #workspace{padding:16px 14px}
+    .grid{grid-template-columns:1fr}
+    .card p{min-height:0}
+    .search{flex:1 1 100%}
+    .score-num{font-size:42px;min-width:88px}
+    .grade{width:84px;height:84px;font-size:50px}
+    .btn{width:100%}
+    .ws-head .btn{width:auto;flex:0 0 auto}
+    .ws-head h2{font-size:17px;min-width:0}
+    .row .btn{flex:1 1 100%}
+    .out-row .btn{width:auto;flex:0 0 auto}
+    .hash-row .btn{width:auto}
+    table{min-width:420px}
+  }
+</style>
+</head>
+<body>
+
+<!-- أيقونات SVG -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></symbol>
+    <symbol id="i-dns" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><circle cx="7" cy="7" r="1" fill="currentColor"/><circle cx="7" cy="17" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+    <symbol id="i-net" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="19" r="2.4"/><path d="M12 7.5L6 16.8M12 7.5l6 9.3M7.4 19h9.2"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="2.6"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16.5 6.5l3 3M13.8 9.2l2.4 2.4"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4.5"/><path d="M2.5 19h19"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3L7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12L19 5"/><circle cx="16" cy="15" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></symbol>
+    <symbol id="i-win" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="13" rx="2"/><path d="M9 21h6M12 17.5V21M7.5 9.5l2 2-2 2M12.5 13.5H16"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5a14 14 0 0 1 19 0M5.5 13a9.5 9.5 0 0 1 13 0M8.6 16.4a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.6" r="1.2" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="shield"><svg><use href="#i-shield"/></svg></div>
+      <div>
+        <h1><span class="gold">RAKAN</span> Cyber Hub</h1>
+        <div class="sub"><span class="live-dot"></span>نسخة الويب — أدوات حقيقية تعمل من متصفحك، بدون تثبيت</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>10</b><span>أدوات تعمل فعليًا من المتصفح</span></div>
+      <div class="stat"><b>4</b><span>أدوات تتطلب النسخة المحلية</span></div>
+      <div class="stat"><b>0</b><span>بيانات وهمية أو تجريبية</span></div>
+    </div>
+    <p class="honest">
+      كل نتيجة هنا <b>حقيقية</b>: إما محسوبة بجهازك (كلمات المرور والهاش والتشفير)،
+      أو جاية من خدمات عامة مباشرة (DNS من Google، بيانات النطاقات RDAP، موقع الـ IP).
+      الأدوات اللي تحتاج وصولًا لشبكتك المحلية أو نظامك موسومة بوضوح
+      <b>«تتطلب النسخة المحلية»</b> — المتصفح معزول وما يقدر يوصل لها، وما بنعرض لك نتائج مزيفة مكانها.
+    </p>
+  </header>
+
+  <div class="toolbar">
+    <nav class="tabs" id="tabs" aria-label="تصنيفات الأدوات">
+      <button type="button" class="tab active" data-cat="all">الكل<span class="n">14</span></button>
+      <button type="button" class="tab" data-cat="devices">أجهزة<span class="n">5</span></button>
+      <button type="button" class="tab" data-cat="sites">مواقع<span class="n">4</span></button>
+      <button type="button" class="tab" data-cat="discord">ديسكورد<span class="n">1</span></button>
+      <button type="button" class="tab" data-cat="general">عامة<span class="n">4</span></button>
+    </nav>
+    <div class="search">
+      <input type="text" id="search" placeholder="ابحث عن أداة…" aria-label="ابحث عن أداة" />
+    </div>
+  </div>
+
+  <!-- مساحة عمل الأداة المفتوحة -->
+  <section id="workspace" aria-live="polite">
+    <div class="ws-head">
+      <div class="ic"><svg id="ws-icon"><use href="#i-shield"/></svg></div>
+      <h2 id="ws-title">الأداة</h2>
+      <button type="button" class="btn ghost small" id="ws-close">إغلاق ✕</button>
+    </div>
+    <p class="ws-desc" id="ws-desc"></p>
+    <div id="ws-body"></div>
+  </section>
+
+
+  <!-- لوحات الأدوات (تُنقل لمساحة العمل عند الفتح) -->
+  <div id="panels" hidden>
+
+    <!-- فاحص الروابط المشبوهة -->
+    <div class="tool-panel" id="panel-link" data-title="فاحص الروابط المشبوهة" data-icon="i-link"
+      data-desc="الصق أي رابط وسنحلّل بنيته (انتحال العلامات، الحروف المموّهة، النطاقات الفرعية، الكلمات الخادعة…) ونفحص سجلات DNS الحقيقية وعمر النطاق من RDAP، ثم نعطيك درجة خطورة من 0 إلى 100 مع سبب كل نقطة.">
+      <form id="link-form">
+        <div class="row">
+          <label class="f grow"><span>الرابط المراد فحصه</span>
+            <input type="text" id="link-input" dir="ltr" style="text-align:left" placeholder="https://example.com/login" autocomplete="off" spellcheck="false" />
+          </label>
+          <button type="submit" class="btn" id="link-btn">افحص الرابط</button>
+        </div>
+        <p class="hint">لا تفتح الرابط بنفسك قبل الفحص. الفحص لا يزور الموقع نفسه؛ يحلّل الرابط ويسأل DNS وRDAP فقط.</p>
+      </form>
+      <div class="result" id="link-result"></div>
+    </div>
+
+    <!-- تقرير أمان موقع -->
+    <div class="tool-panel" id="panel-report" data-title="تقرير أمان موقع" data-icon="i-shield"
+      data-desc="فحص حقيقي: استجابة HTTPS، هيدرز الأمان من ردّ الموقع الفعلي، سجلات DNS وSPF وDMARC وCAA، عمر النطاق والمسجّل من RDAP، وموقع الخادم. التقدير A–F محسوب من الفحوصات اللي تمّت فعليًا فقط.">
+      <form id="report-form">
+        <div class="row">
+          <label class="f grow"><span>نطاق الموقع</span>
+            <input type="text" id="report-input" dir="ltr" style="text-align:left" placeholder="example.com" autocomplete="off" spellcheck="false" />
+          </label>
+          <button type="submit" class="btn" id="report-btn">ابدأ الفحص</button>
+        </div>
+        <p class="hint">هيدرز الأمان تُجلب عبر خدمة HackerTarget العامة لأن المتصفح ما يقدر يقرأ هيدرز موقع آخر مباشرة (CORS). الكوكيز وتفاصيل شهادة TLS ما تنقرأ من المتصفح عبر النطاقات، فهي خارج هذا التقرير.</p>
+      </form>
+      <div class="result" id="report-result"></div>
+    </div>
+
+    <!-- بحث DNS -->
+    <div class="tool-panel" id="panel-dns" data-title="بحث DNS" data-icon="i-dns"
+      data-desc="استعلم عن سجلات DNS الحقيقية لأي نطاق عبر DNS-over-HTTPS من Google، مع قيمة TTL لكل سجل.">
+      <form id="dns-form">
+        <div class="row">
+          <label class="f grow"><span>النطاق</span>
+            <input type="text" id="dns-input" dir="ltr" style="text-align:left" placeholder="example.com" autocomplete="off" spellcheck="false" />
+          </label>
+          <label class="f" style="flex:0 1 170px"><span>نوع السجل</span>
+            <select id="dns-type">
+              <option value="ALL">كل الأنواع</option>
+              <option value="A">A — IPv4</option>
+              <option value="AAAA">AAAA — IPv6</option>
+              <option value="CNAME">CNAME</option>
+              <option value="MX">MX — البريد</option>
+              <option value="TXT">TXT</option>
+              <option value="NS">NS — خوادم الأسماء</option>
+              <option value="SOA">SOA</option>
+              <option value="CAA">CAA</option>
+            </select>
+          </label>
+          <button type="submit" class="btn" id="dns-btn">ابحث</button>
+        </div>
+      </form>
+      <div class="result" id="dns-result"></div>
+    </div>
+
+    <!-- بحث IP / نطاق -->
+    <div class="tool-panel" id="panel-iplookup" data-title="بحث IP / نطاق" data-icon="i-pin"
+      data-desc="أدخل عنوان IP أو نطاقًا: النطاق يُحلّ أولًا عبر DNS الحقيقي، ثم نعرض الموقع الجغرافي ومزود الإنترنت ورقم النظام المستقل ASN من بيانات ipwho.is المباشرة.">
+      <form id="iplookup-form">
+        <div class="row">
+          <label class="f grow"><span>عنوان IP أو نطاق</span>
+            <input type="text" id="iplookup-input" dir="ltr" style="text-align:left" placeholder="8.8.8.8  أو  example.com" autocomplete="off" spellcheck="false" />
+          </label>
+          <button type="submit" class="btn" id="iplookup-btn">ابحث</button>
+        </div>
+        <p class="hint">الموقع الجغرافي للـ IP تقريبي بطبيعته (غالبًا على مستوى المدينة) وليس عنوانًا دقيقًا لصاحبه.</p>
+      </form>
+      <div class="result" id="iplookup-result"></div>
+    </div>
+
+    <!-- شبكتي -->
+    <div class="tool-panel" id="panel-mynetwork" data-title="شبكتي وعنواني" data-icon="i-net"
+      data-desc="عنوان IP العام الحقيقي لاتصالك الحالي ومزودك وموقعك التقريبي، ومعلومات اتصال المتصفح، ومحاولة قراءة عنوانك المحلي عبر WebRTC إن سمح المتصفح.">
+      <button type="button" class="btn" id="mynetwork-btn">حدّث المعلومات</button>
+      <div class="result" id="mynetwork-result"></div>
+    </div>
+
+    <!-- أدوات محلية فقط -->
+    <div class="tool-panel" id="panel-local" data-title="تتطلب النسخة المحلية" data-icon="i-radar"
+      data-desc="">
+      <div id="local-body"></div>
+    </div>
+
+    <!-- ويب هوك ديسكورد -->
+    <div class="tool-panel" id="panel-webhook" data-title="مرسل Webhook ديسكورد" data-icon="i-chat"
+      data-desc="يرسل رسالة حقيقية لقناة ديسكورد عبر رابط الـ Webhook اللي تلصقه، ويعرض رد ديسكورد الفعلي. الرابط يُستخدم للإرسال فقط ولا يُحفظ ولا يُرسل لأي جهة ثانية.">
+      <div class="warn-note">رابط الـ Webhook بمثابة كلمة مرور للقناة: أي أحد معه يقدر يرسل باسم القناة. لا تشاركه مع أحد، وإذا تسرّب احذفه من إعدادات القناة في ديسكورد وأنشئ غيره.</div>
+      <form id="webhook-form">
+        <label class="f"><span>رابط الـ Webhook</span>
+          <input type="password" id="webhook-url" dir="ltr" style="text-align:left" placeholder="https://discord.com/api/webhooks/…" autocomplete="off" spellcheck="false" />
+        </label>
+        <div class="row" style="margin-bottom:12px">
+          <label class="f grow"><span>اسم المرسل (اختياري)</span>
+            <input type="text" id="webhook-name" placeholder="RAKAN Cyber Hub" maxlength="80" autocomplete="off" />
+          </label>
+          <label class="f grow"><span>رابط صورة المرسل (اختياري)</span>
+            <input type="text" id="webhook-avatar" dir="ltr" style="text-align:left" placeholder="https://…/avatar.png" autocomplete="off" spellcheck="false" />
+          </label>
+        </div>
+        <label class="f"><span>الرسالة</span>
+          <textarea id="webhook-msg" rows="4" maxlength="2000" placeholder="اكتب رسالتك هنا… يدعم تنسيق ديسكورد **عريض** و`كود`"></textarea>
+        </label>
+        <div class="row" style="align-items:center">
+          <span class="hint" id="webhook-count" style="flex:1">0 / 2000 حرف</span>
+          <button type="submit" class="btn" id="webhook-btn">أرسل إلى ديسكورد</button>
+        </div>
+      </form>
+      <div class="result" id="webhook-result"></div>
+    </div>
+
+    <!-- مولّد كلمات المرور -->
+    <div class="tool-panel" id="panel-pwgen" data-title="مولّد كلمات المرور" data-icon="i-key"
+      data-desc="يولّد كلمة مرور عشوائية حقيقية بمولّد أرقام التشفير في متصفحك (crypto.getRandomValues). كل شيء يصير بجهازك وما يُرسل أي حرف لأي مكان.">
+      <label class="f"><span>طول كلمة المرور: <b id="pwgen-len-label" style="color:var(--gold2)">20</b> حرف</span>
+        <input type="range" id="pwgen-len" aria-label="طول كلمة المرور" min="8" max="64" value="20" />
+      </label>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="pwgen-upper" aria-label="حروف كبيرة" checked /> حروف كبيرة A–Z</label>
+        <label class="check"><input type="checkbox" id="pwgen-lower" aria-label="حروف صغيرة" checked /> حروف صغيرة a–z</label>
+        <label class="check"><input type="checkbox" id="pwgen-digits" aria-label="أرقام" checked /> أرقام 0–9</label>
+        <label class="check"><input type="checkbox" id="pwgen-symbols" aria-label="رموز" checked /> رموز !@#$</label>
+        <label class="check"><input type="checkbox" id="pwgen-ambiguous" aria-label="استبعاد الحروف المتشابهة" /> استبعاد المتشابهة (O/0، l/1)</label>
+      </div>
+      <div class="out-row" style="margin-bottom:12px">
+        <input type="text" id="pwgen-out" readonly dir="ltr" placeholder="اضغط «ولّد»…" aria-label="كلمة المرور المولّدة" />
+        <button type="button" class="btn ghost" id="pwgen-copy">نسخ</button>
+      </div>
+      <div class="row" style="align-items:center">
+        <span class="hint" id="pwgen-entropy" style="flex:1"></span>
+        <button type="button" class="btn" id="pwgen-btn">ولّد كلمة مرور</button>
+      </div>
+    </div>
+
+    <!-- محلل قوة كلمة المرور -->
+    <div class="tool-panel" id="panel-pwcheck" data-title="محلّل قوة كلمة المرور" data-icon="i-gauge"
+      data-desc="يقدّر قوة كلمة المرور (الإنتروبيا بالبت) والوقت اللازم لكسرها بهجوم تخمين، مع ملاحظات عملية. التحليل كامل بجهازك؛ كلمة المرور ما تغادر المتصفح أبدًا.">
+      <label class="f"><span>كلمة المرور المراد تحليلها</span>
+        <div class="out-row">
+          <input type="password" id="pwcheck-input" dir="ltr" style="text-align:left" placeholder="اكتب أو الصق كلمة المرور…" autocomplete="off" spellcheck="false" />
+          <button type="button" class="btn ghost" id="pwcheck-toggle">إظهار</button>
+        </div>
+      </label>
+      <div class="result" id="pwcheck-result"></div>
+    </div>
+
+    <!-- مولّد الهاش -->
+    <div class="tool-panel" id="panel-hash" data-title="مولّد الهاش SHA" data-icon="i-hash"
+      data-desc="يحسب بصمات SHA-256 وSHA-384 وSHA-512 (وSHA-1 الضعيف للمقارنة) لأي نص عبر crypto.subtle في متصفحك. الهاش اتجاه واحد: ما ينفكّ ويرجع للنص الأصلي.">
+      <label class="f"><span>النص</span>
+        <textarea id="hash-input" rows="3" placeholder="اكتب النص هنا… يدعم العربية"></textarea>
+      </label>
+      <button type="button" class="btn" id="hash-btn">احسب الهاش</button>
+      <div class="result" id="hash-result"></div>
+    </div>
+
+    <!-- التشفير وفك التشفير -->
+    <div class="tool-panel" id="panel-encoder" data-title="التشفير وفك التشفير النصي" data-icon="i-code"
+      data-desc="تحويلات نصية حقيقية بجهازك: Base64 (بدعم العربية UTF-8)، وترميز الروابط URL، والهيكس Hex — تشفيرًا وفكًّا. تنبيه: هذي ترميزات وليست تشفيرًا سريًا؛ أي أحد يقدر يفكّها.">
+      <div class="row" style="margin-bottom:12px">
+        <label class="f grow"><span>نوع التحويل</span>
+          <select id="enc-mode">
+            <option value="b64-enc">Base64 — تشفير</option>
+            <option value="b64-dec">Base64 — فك</option>
+            <option value="url-enc">URL — ترميز</option>
+            <option value="url-dec">URL — فك الترميز</option>
+            <option value="hex-enc">Hex — تحويل</option>
+            <option value="hex-dec">Hex — فك</option>
+          </select>
+        </label>
+      </div>
+      <label class="f"><span>النص المدخل</span>
+        <textarea id="enc-input" rows="3" placeholder="اكتب النص هنا…"></textarea>
+      </label>
+      <div class="row" style="margin-bottom:12px">
+        <button type="button" class="btn" id="enc-btn">حوّل</button>
+        <button type="button" class="btn ghost" id="enc-swap">بدّل المدخل بالمخرج ⇄</button>
+      </div>
+      <label class="f"><span>النتيجة</span>
+        <textarea id="enc-output" rows="3" readonly dir="ltr" style="text-align:left" placeholder="تظهر النتيجة هنا…"></textarea>
+      </label>
+      <button type="button" class="btn ghost" id="enc-copy">نسخ النتيجة</button>
+      <div class="result" id="enc-result"></div>
+    </div>
+
+  </div><!-- /panels -->
+
+  <main class="grid" id="grid">
+
+    <!-- مواقع -->
+    <button type="button" class="card" data-cat="sites" data-tool="link" data-search="رابط مشبوه فحص تصيد phishing link url">
+      <span class="ic"><svg><use href="#i-link"/></svg></span>
+      <h3>فاحص الروابط المشبوهة</h3>
+      <p>تحليل بنية الرابط + DNS وعمر النطاق الحقيقي، ودرجة خطورة 0–100 مع الأسباب.</p>
+      <span class="foot"><span class="badge gold">يعمل من المتصفح</span><span class="open">افتح الأداة ←</span></span>
+    </button>
+
+    <button type="button" class="card" data-cat="sites" data-tool="report" data-search="تقرير أمان موقع هيدرز https headers security">
+      <span class="ic"><svg><use href="#i-shield"/></svg></span>
+      <h3>تقرير أمان موقع</h3>
+      <p>HTTPS وهيدرز الأمان وSPF وDMARC وعمر النطاق، بتقدير A–F من فحوصات فعلية.</p>
+      <span class="foot"><span class="badge gold">يعمل من المتصفح</span><span class="open">افتح الأداة ←</span></span>
+    </button>
+
+    <button type="button" class="card" data-cat="sites" data-tool="dns" data-search="dns سجلات نطاق a mx txt ns">
+      <span class="ic"><svg><use href="#i-dns"/></svg></span>
+      <h3>بحث DNS</h3>
+      <p>سجلات A وAAAA وMX وTXT وNS وغيرها لأي نطاق، مباشرة من Google DoH.</p>
+      <span class="foot"><span class="badge gold">يعمل من المتصفح</span><span class="open">افتح الأداة ←</span></span>
+    </button>
+
+    <button type="button" class="card" data-cat="sites" data-tool="iplookup" data-search="ip موقع جغرافي مزود asn نطاق geolocation">
+      <span class="ic"><svg><use href="#i-pin"/></svg></span>
+      <h3>بحث IP / نطاق</h3>
+      <p>الموقع الجغرافي ومزود الإنترنت وASN لأي عنوان IP أو نطاق.</p>
+      <span class="foot"><span class="badge gold">يعمل من المتصفح</span><span class="open">افتح الأداة ←</span></span>
+    </button>
+
+    <!-- أجهزة -->
+    <button type="button" class="card" data-cat="devices" data-tool="mynetwork" data-search="شبكتي ip العام مزودي اتصالي my ip">
+      <span class="ic"><svg><use href="#i-net"/></svg></span>
+      <h3>شبكتي وعنواني</h3>
+      <p>IP العام الحقيقي ومزودك وموقعك التقريبي ومعلومات اتصال المتصفح.</p>
+      <span class="foot"><span class="badge gold">يعمل من المتصفح</span><span class="open">افتح الأداة ←</span></span>
+    </button>
+
+    <button type="button" class="card local-card" data-cat="devices" data-tool="local" data-local="lan" data-search="كاشف أجهزة شبكة محلية lan scanner">
+      <span class="ic"><svg><use href="#i-radar"/></svg></span>
+      <h3>كاشف أجهزة الشبكة</h3>
+      <p>مسح الأجهزة والمنافذ على شبكتك المحلية LAN.</p>
+      <span class="foot"><span class="badge local">تتطلب النسخة المحلية</span><span class="open">ليش؟ ←</span></span>
+    </button>
+
+    <button type="button" class="card local-card" data-cat="devices" data-tool="local" data-local="monitor" data-search="مراقب شبكة تنبيهات أجهزة جديدة monitor">
+      <span class="ic"><svg><use href="#i-pulse"/></svg></span>
+      <h3>مراقب الشبكة</h3>
+      <p>مراقبة مستمرة وتنبيه ديسكورد عند دخول جهاز جديد لشبكتك.</p>
+      <span class="foot"><span class="badge local">تتطلب النسخة المحلية</span><span class="open">ليش؟ ←</span></span>
+    </button>
+
+    <button type="button" class="card local-card" data-cat="devices" data-tool="local" data-local="windows" data-search="مدقق ويندوز أمان نظام windows audit">
+      <span class="ic"><svg><use href="#i-win"/></svg></span>
+      <h3>مدقق أمان ويندوز</h3>
+      <p>فحص إعدادات الأمان في نظام ويندوز نفسه (جدار الحماية، التحديثات…).</p>
+      <span class="foot"><span class="badge local">تتطلب النسخة المحلية</span><span class="open">ليش؟ ←</span></span>
+    </button>
+
+    <button type="button" class="card local-card" data-cat="devices" data-tool="local" data-local="wifi" data-search="محلل واي فاي شبكات wifi analyzer">
+      <span class="ic"><svg><use href="#i-wifi"/></svg></span>
+      <h3>محلل الواي فاي</h3>
+      <p>الشبكات اللاسلكية حولك وقنواتها وقوة إشارتها وتشفيرها.</p>
+      <span class="foot"><span class="badge local">تتطلب النسخة المحلية</span><span class="open">ليش؟ ←</span></span>
+    </button>
+
+    <!-- ديسكورد -->
+    <button type="button" class="card" data-cat="discord" data-tool="webhook" data-search="ديسكورد ويب هوك رسالة قناة discord webhook">
+      <span class="ic"><svg><use href="#i-chat"/></svg></span>
+      <h3>مرسل Webhook ديسكورد</h3>
+      <p>إرسال رسالة حقيقية لقناتك عبر الـ Webhook مع تأكيد فعلي من ديسكورد.</p>
+      <span class="foot"><span class="badge gold">يعمل من المتصفح</span><span class="open">افتح الأداة ←</span></span>
+    </button>
+
+    <!-- عامة -->
+    <button type="button" class="card" data-cat="general" data-tool="pwgen" data-search="مولد كلمة مرور قوية password generator">
+      <span class="ic"><svg><use href="#i-key"/></svg></span>
+      <h3>مولّد كلمات المرور</h3>
+      <p>كلمات مرور عشوائية بتشفير المتصفح، بطول وخيارات تتحكم فيها.</p>
+      <span class="foot"><span class="badge gold">يعمل من المتصفح</span><span class="open">افتح الأداة ←</span></span>
+    </button>
+
+    <button type="button" class="card" data-cat="general" data-tool="pwcheck" data-search="قوة كلمة مرور تحليل entropy كسر">
+      <span class="ic"><svg><use href="#i-gauge"/></svg></span>
+      <h3>محلّل قوة كلمة المرور</h3>
+      <p>إنتروبيا ووقت كسر تقديري وملاحظات — بدون ما تغادر كلمتك جهازك.</p>
+      <span class="foot"><span class="badge gold">يعمل من المتصفح</span><span class="open">افتح الأداة ←</span></span>
+    </button>
+
+    <button type="button" class="card" data-cat="general" data-tool="hash" data-search="هاش sha256 sha512 بصمة hash">
+      <span class="ic"><svg><use href="#i-hash"/></svg></span>
+      <h3>مولّد الهاش SHA</h3>
+      <p>بصمات SHA-256/384/512 لأي نص، محسوبة محليًا بـ crypto.subtle.</p>
+      <span class="foot"><span class="badge gold">يعمل من المتصفح</span><span class="open">افتح الأداة ←</span></span>
+    </button>
+
+    <button type="button" class="card" data-cat="general" data-tool="encoder" data-search="base64 url hex تشفير فك ترميز encoder">
+      <span class="ic"><svg><use href="#i-code"/></svg></span>
+      <h3>التشفير وفك التشفير النصي</h3>
+      <p>Base64 وURL وHex تشفيرًا وفكًّا، بدعم كامل للعربية.</p>
+      <span class="foot"><span class="badge gold">يعمل من المتصفح</span><span class="open">افتح الأداة ←</span></span>
+    </button>
+
+  </main>
+  <div class="empty-grid" id="empty-grid">ما فيه أداة تطابق بحثك في هذا التصنيف.<br/>جرّب كلمة ثانية أو بدّل التصنيف.</div>
+
+  <footer>
+    <div><b style="color:var(--muted)">الخصوصية بصراحة:</b>
+      كلمات المرور والهاش والترميز تُحسب بجهازك فقط وما تُرسل لأي مكان.
+      رابط الـ Webhook يُرسل لديسكورد مباشرة عند ضغط «أرسل» ولا يُحفظ.
+      أدوات المواقع تسأل خدمات عامة عن النطاق أو الـ IP اللي تدخّله فقط:
+      <span class="ltr">dns.google</span> و<span class="ltr">rdap.verisign.com / rdap.org</span>
+      و<span class="ltr">ipwho.is</span> و<span class="ltr">api.hackertarget.com</span> (للهيدرز)
+      و<span class="ltr">api.ipify.org</span> (لعنوانك العام).</div>
+    <div>RAKAN Cyber Hub — نسخة الويب. الأدوات المحلية الأربعة تعمل في نسختك المحلية v2.3.1 على جهازك.</div>
+  </footer>
+
+</div><!-- /wrap -->
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= أدوات مساعدة ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function ltr(s){ return '<span class="ltr">' + esc(s) + "</span>"; }
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+function copyText(text, okMsg){
+  if(!text){ toast("ما فيه شيء للنسخ"); return; }
+  function done(){ toast(okMsg || "تم النسخ ✓"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }
+    catch(e){ toast("تعذّر النسخ التلقائي — انسخ يدويًا"); }
+    document.body.removeChild(ta);
+  }
+}
+function setLoading(btn, loading, loadingText){
+  if(!btn) return;
+  if(loading){
+    if(!btn.dataset.label) btn.dataset.label = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>' + esc(loadingText || "جارٍ العمل…");
+  } else {
+    btn.disabled = false;
+    if(btn.dataset.label) btn.innerHTML = btn.dataset.label;
+  }
+}
+function errBox(msg){ return '<div class="err">' + esc(msg) + "</div>"; }
+function fetchWithTimeout(url, opts, ms){
+  opts = opts || {}; ms = ms || 12000;
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = null;
+  if(ctrl){
+    opts.signal = ctrl.signal;
+    timer = setTimeout(function(){ ctrl.abort(); }, ms);
+  }
+  return fetch(url, opts).then(function(r){
+    if(timer) clearTimeout(timer); return r;
+  }, function(e){
+    if(timer) clearTimeout(timer); throw e;
+  });
+}
+function netErrText(e){
+  if(e && e.name === "AbortError") return "انتهت مهلة الاتصال بالخدمة. تأكد من اتصالك وحاول مرة ثانية.";
+  return "تعذّر الاتصال بالخدمة. تأكد من اتصالك بالإنترنت وحاول مرة ثانية.";
+}
+/* تنظيف إدخال نطاق: يقبل رابطًا كاملًا أو نطاقًا مجردًا */
+function cleanDomain(raw){
+  var s = String(raw || "").trim().toLowerCase();
+  if(!s) return "";
+  s = s.replace(/^[a-z][a-z0-9+.-]*:\/\//, "");
+  s = s.split("/")[0].split("?")[0].split("#")[0];
+  if(s.indexOf("@") > -1) s = s.split("@").pop();
+  s = s.split(":")[0].replace(/^\.+|\.+$/g, "");
+  return s;
+}
+function isIPv4(s){
+  var m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s || "");
+  return !!m && m.slice(1).every(function(n){ return +n <= 255; });
+}
+function isIP(s){ return isIPv4(s) || /^[0-9a-f:]+$/i.test(s || "") && (s || "").indexOf(":") > -1; }
+var SECOND_LEVEL = ["co.uk","org.uk","ac.uk","com.sa","net.sa","org.sa","gov.sa","edu.sa","com.au","net.au","com.br","co.jp","co.kr","com.cn","com.tw","co.in","com.mx","com.tr","co.za","com.eg","com.kw","com.qa","com.bh","com.om","com.ae"];
+function registrableDomain(host){
+  var parts = String(host || "").split(".").filter(Boolean);
+  if(parts.length <= 2) return parts.join(".");
+  var last2 = parts.slice(-2).join(".");
+  if(SECOND_LEVEL.indexOf(last2) > -1) return parts.slice(-3).join(".");
+  return last2;
+}
+function fmtDate(iso){
+  var d = new Date(iso);
+  if(isNaN(d)) return String(iso || "—");
+  return d.toLocaleDateString("ar-SA-u-ca-gregory", {year:"numeric",month:"long",day:"numeric"}) +
+    " (" + d.toISOString().slice(0,10) + ")";
+}
+function ageText(days){
+  if(days == null || isNaN(days)) return "غير معروف";
+  if(days < 1) return "أقل من يوم";
+  if(days < 30) return days + " يوم";
+  if(days < 365) return Math.floor(days/30) + " شهر تقريبًا (" + days + " يوم)";
+  var y = Math.floor(days/365), rem = Math.floor((days % 365)/30);
+  return y + (y === 1 ? " سنة" : " سنوات") + (rem ? " و" + rem + " شهر" : "") + " (" + days + " يوم)";
+}
+
+/* ================= خدمات خارجية حقيقية ================= */
+/* DNS-over-HTTPS من Google */
+function dohQuery(name, type){
+  var url = "https://dns.google/resolve?name=" + encodeURIComponent(name) +
+            "&type=" + encodeURIComponent(type);
+  return fetchWithTimeout(url, {headers:{Accept:"application/dns-json"}})
+    .then(function(r){
+      if(!r.ok) throw new Error("doh-" + r.status);
+      return r.json();
+    });
+}
+var DNS_STATUS = {0:"سليم",2:"خطأ في خادم DNS (SERVFAIL)",3:"النطاق غير موجود (NXDOMAIN)",5:"الاستعلام مرفوض (REFUSED)"};
+var DNS_TYPES = {1:"A",2:"NS",5:"CNAME",6:"SOA",15:"MX",16:"TXT",28:"AAAA",257:"CAA"};
+
+/* RDAP: عمر النطاق والمسجّل */
+function rdapQuery(domain){
+  var tld = domain.split(".").pop();
+  var url;
+  if(tld === "com") url = "https://rdap.verisign.com/com/v1/domain/" + encodeURIComponent(domain);
+  else if(tld === "net") url = "https://rdap.verisign.com/net/v1/domain/" + encodeURIComponent(domain);
+  else url = "https://rdap.org/domain/" + encodeURIComponent(domain);
+  return fetchWithTimeout(url, {headers:{Accept:"application/rdap+json, application/json"}}, 15000)
+    .then(function(r){
+      if(r.status === 404) return {notFound:true};
+      if(!r.ok) throw new Error("rdap-" + r.status);
+      return r.json();
+    })
+    .then(function(data){
+      if(data.notFound) return data;
+      var created = null, expires = null, registrar = null;
+      (data.events || []).forEach(function(ev){
+        if(ev.eventAction === "registration") created = ev.eventDate;
+        if(ev.eventAction === "expiration") expires = ev.eventDate;
+      });
+      (data.entities || []).forEach(function(ent){
+        if((ent.roles || []).indexOf("registrar") > -1 && ent.vcardArray){
+          (ent.vcardArray[1] || []).forEach(function(field){
+            if(field[0] === "fn") registrar = field[3];
+          });
+        }
+      });
+      var ageDays = created ? Math.floor((Date.now() - new Date(created).getTime()) / 86400000) : null;
+      return {created:created, expires:expires, registrar:registrar, ageDays:ageDays,
+              status:(data.status || []).join(", ") || null};
+    });
+}
+
+/* موقع IP من ipwho.is */
+function ipWho(ip){
+  var url = "https://ipwho.is/" + (ip ? encodeURIComponent(ip) : "");
+  return fetchWithTimeout(url).then(function(r){
+    if(!r.ok) throw new Error("ipwho-" + r.status);
+    return r.json();
+  }).then(function(d){
+    if(d && d.success === false) throw new Error(d.message || "ipwho-fail");
+    return d;
+  });
+}
+function ipInfoHTML(d){
+  var conn = d.connection || {}, tz = d.timezone || {};
+  var items = [
+    ["عنوان IP", d.ip], ["الدولة", d.country + (d.country_code ? " (" + d.country_code + ")" : "")],
+    ["المنطقة / المدينة", [d.region, d.city].filter(Boolean).join(" — ")],
+    ["مزود الإنترنت (ISP)", conn.isp], ["الجهة / المؤسسة", conn.org],
+    ["رقم النظام المستقل ASN", conn.asn ? "AS" + conn.asn : null],
+    ["النطاق المرتبط", conn.domain],
+    ["الإحداثيات التقريبية", (d.latitude != null && d.longitude != null) ? d.latitude + ", " + d.longitude : null],
+    ["المنطقة الزمنية", tz.id ? tz.id + (tz.utc ? " (UTC" + tz.utc + ")" : "") : null],
+    ["نوع العنوان", d.type]
+  ].filter(function(it){ return it[1]; });
+  return '<div class="kv">' + items.map(function(it){
+    return '<div class="item"><span class="k">' + esc(it[0]) + '</span><span class="v">' +
+      (/^[0-9a-fA-F.:,\s-]+$/.test(String(it[1])) || /^(AS\d|UTC)/.test(String(it[1])) ? ltr(it[1]) : esc(it[1])) +
+      "</span></div>";
+  }).join("") + "</div>";
+}
+
+/* ================= التنقّل والتبويبات ================= */
+var LOCAL_INFO = {
+  lan:{title:"كاشف أجهزة الشبكة", icon:"i-radar",
+    what:"يمسح شبكتك المحلية (LAN) لاكتشاف الأجهزة المتصلة والمنافذ المفتوحة عليها.",
+    why:"المتصفح معزول عمدًا عن شبكتك المحلية (Sandbox): صفحة ويب ما تقدر ترسل طلبات ARP أو تمسح عناوين 192.168.x.x، وهذا حماية لك من المواقع الخبيثة أصلًا. أي صفحة تدّعي إنها مسحت شبكتك من المتصفح تعرض بيانات وهمية."},
+  monitor:{title:"مراقب الشبكة", icon:"i-pulse",
+    what:"يراقب شبكتك باستمرار ويرسل تنبيه ديسكورد فور دخول جهاز جديد.",
+    why:"المراقبة المستمرة تحتاج برنامجًا يعمل بالخلفية على جهازك ويمسح الشبكة المحلية دوريًا. صفحة الويب تتوقف بمجرد إغلاقها، والمتصفح أصلًا ممنوع من مسح الشبكة المحلية."},
+  windows:{title:"مدقق أمان ويندوز", icon:"i-win",
+    what:"يفحص إعدادات أمان نظام ويندوز نفسه: جدار الحماية، Windows Defender، التحديثات، الحسابات والصلاحيات.",
+    why:"المتصفح ما يقدر يقرأ إعدادات نظام التشغيل ولا سجلّ ويندوز (Registry) ولا حالة جدار الحماية — ولو قدر، لكان ذلك ثغرة أمنية خطيرة. الفحص الحقيقي يحتاج صلاحيات على الجهاز نفسه."},
+  wifi:{title:"محلل الواي فاي", icon:"i-wifi",
+    what:"يعرض الشبكات اللاسلكية حولك وقنواتها وقوة إشارتها ونوع تشفيرها.",
+    why:"المتصفح ما عنده وصول لكرت الشبكة اللاسلكي ولا يقدر يمسح الشبكات المحيطة؛ أقصى ما يعرفه هو معلومات اتصالك الحالي، وهي موجودة في أداة «شبكتي وعنواني»."}
+};
+var currentPanel = null, currentCard = null;
+function openTool(toolId, card){
+  var panel = $("panel-" + toolId);
+  if(!panel) return;
+  if(currentPanel && currentPanel !== panel) $("panels").appendChild(currentPanel);
+  if(currentCard) currentCard.classList.remove("selected");
+  currentPanel = panel; currentCard = card || null;
+  if(card) card.classList.add("selected");
+
+  if(toolId === "local" && card){
+    var info = LOCAL_INFO[card.dataset.local];
+    if(info){
+      panel.dataset.title = info.title + " — تتطلب النسخة المحلية";
+      panel.dataset.icon = info.icon;
+      panel.dataset.desc = info.what;
+      $("local-body").innerHTML =
+        '<div class="warn-note"><b>هذي الأداة ما تشتغل من صفحة ويب — وبصراحة كاملة بدون نتائج وهمية.</b></div>' +
+        '<div class="box"><h3>ليش؟</h3><p style="margin:0;line-height:1.9;color:var(--muted)">' + esc(info.why) + "</p></div>" +
+        '<div class="box"><h3>وين تشتغل؟</h3><p style="margin:0;line-height:1.9;color:var(--muted)">' +
+        "في نسختك المحلية <b style=\"color:var(--gold2)\">RAKAN Cyber Hub v2.3.1</b> على جهازك، لأنها تعمل مباشرة على نظامك وشبكتك. " +
+        "شغّلها من جهازك وستجد الأداة هناك بنتائج حقيقية.</p></div>";
+    }
+  }
+  $("ws-title").textContent = panel.dataset.title || "الأداة";
+  $("ws-desc").textContent = panel.dataset.desc || "";
+  $("ws-icon").innerHTML = '<use href="#' + esc(panel.dataset.icon || "i-shield") + '"/>';
+  $("ws-body").appendChild(panel);
+  panel.classList.add("active");
+  $("workspace").classList.add("open");
+  $("workspace").scrollIntoView({behavior:"smooth", block:"start"});
+  if(toolId === "mynetwork" && !panel.dataset.loaded){ panel.dataset.loaded = "1"; loadMyNetwork(); }
+  if(toolId === "pwgen" && !$("pwgen-out").value) generatePassword();
+}
+function closeTool(){
+  if(currentPanel) $("panels").appendChild(currentPanel);
+  if(currentCard) currentCard.classList.remove("selected");
+  currentPanel = null; currentCard = null;
+  $("workspace").classList.remove("open");
+}
+$("ws-close").addEventListener("click", closeTool);
+Array.prototype.forEach.call(document.querySelectorAll(".card"), function(card){
+  card.addEventListener("click", function(){ openTool(card.dataset.tool, card); });
+});
+var activeCat = "all";
+function applyFilter(){
+  var q = $("search").value.trim().toLowerCase();
+  var visible = 0;
+  Array.prototype.forEach.call(document.querySelectorAll(".card"), function(card){
+    var catOk = activeCat === "all" || card.dataset.cat === activeCat;
+    var text = (card.textContent + " " + (card.dataset.search || "")).toLowerCase();
+    var qOk = !q || text.indexOf(q) > -1;
+    var show = catOk && qOk;
+    card.classList.toggle("hidden", !show);
+    if(show) visible++;
+  });
+  $("empty-grid").classList.toggle("show", visible === 0);
+}
+Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(tab){
+  tab.addEventListener("click", function(){
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){ t.classList.remove("active"); });
+    tab.classList.add("active");
+    activeCat = tab.dataset.cat;
+    applyFilter();
+  });
+});
+$("search").addEventListener("input", applyFilter);
+
+/* ================= 1) فاحص الروابط المشبوهة ================= */
+var BRANDS = [
+  ["google",["google.com","google.com.sa","youtube.com","gmail.com"]],
+  ["youtube",["youtube.com","youtu.be"]],
+  ["facebook",["facebook.com","fb.com","meta.com"]],
+  ["instagram",["instagram.com"]],
+  ["whatsapp",["whatsapp.com","wa.me"]],
+  ["telegram",["telegram.org","t.me"]],
+  ["apple",["apple.com","icloud.com"]],
+  ["microsoft",["microsoft.com","live.com","outlook.com","office.com"]],
+  ["amazon",["amazon.com","amazon.sa","amazon.ae"]],
+  ["paypal",["paypal.com"]],
+  ["netflix",["netflix.com"]],
+  ["discord",["discord.com","discord.gg","discordapp.com"]],
+  ["github",["github.com"]],
+  ["binance",["binance.com"]],
+  ["alrajhi",["alrajhibank.com.sa"]],
+  ["stcpay",["stcpay.com.sa"]],
+  ["snapchat",["snapchat.com"]],
+  ["tiktok",["tiktok.com"]],
+  ["twitter",["twitter.com","x.com"]],
+  ["linkedin",["linkedin.com"]],
+  ["steam",["steampowered.com","steamcommunity.com"]],
+  ["roblox",["roblox.com"]]
+];
+var BAD_TLDS = ["zip","mov","xyz","top","click","loan","work","buzz","gq","tk","ml","cf","ga","icu","rest","quest","sbs","cfd","bar","bond","cam","monster","cyou","lol","shop","online","site","fun","vip","win","bid","stream","download","racing","review","trade","webcam","party","science","accountant","faith","cricket","date","men","gdn","mom","pics","homes","autos","boats","yachts"];
+var SHORTENERS = ["bit.ly","t.co","tinyurl.com","goo.gl","rb.gy","cutt.ly","is.gd","buff.ly","ow.ly","shorturl.at","rebrand.ly","bl.ink","short.io","v.gd","qr.ae","s.id","t.ly","tiny.cc","shorte.st","adf.ly","bc.vc","ouo.io","exe.io","linktr.ee"];
+var PHISH_WORDS = ["login","signin","sign-in","verify","verification","secure","security","account","update","confirm","password","wallet","free","gift","prize","bonus","urgent","suspended","unlock","banking","otp","recover","validate","authenticate","billing","invoice","refund","claim","winner","giveaway","airdrop","support-team","helpdesk","webscr","cmd="];
+function normalizeLeet(s){
+  return s.replace(/0/g,"o").replace(/1/g,"l").replace(/3/g,"e").replace(/4/g,"a")
+          .replace(/5/g,"s").replace(/7/g,"t").replace(/@/g,"a").replace(/\$/g,"s")
+          .replace(/rn/g,"m").replace(/vv/g,"w");
+}
+$("link-form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var raw = $("link-input").value.trim();
+  var out = $("link-result"), btn = $("link-btn");
+  if(!raw){ out.innerHTML = errBox("الصق رابطًا أولًا."); return; }
+  var urlStr = /^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : "https://" + raw;
+  var url;
+  try{ url = new URL(urlStr); }
+  catch(e){ out.innerHTML = errBox("هذا ما يبدو رابطًا صالحًا. تأكد من نسخه كاملًا وحاول مرة ثانية."); return; }
+  if(url.protocol !== "http:" && url.protocol !== "https:"){
+    out.innerHTML = errBox("البروتوكول " + url.protocol + " غير معتاد لروابط الويب — تعامل معه بحذر شديد ولا تفتحه.");
+    return;
+  }
+  setLoading(btn, true, "جارٍ الفحص…");
+  out.innerHTML = "";
+
+  var host = url.hostname.toLowerCase();
+  var reg = registrableDomain(host);
+  var reasons = []; /* {pts, text, kind: bad|good|info} */
+  function add(pts, text){ reasons.push({pts:pts, text:text, kind: pts > 0 ? "bad" : (pts < 0 ? "good" : "info")}); }
+
+  /* --- تحليل البنية --- */
+  if(url.protocol === "http:") add(15, "الرابط يستخدم http غير المشفّر بدل https — البيانات المرسلة عبره مكشوفة.");
+  else add(-5, "يستخدم https (اتصال مشفّر) — نقطة إيجابية، لكنها وحدها ما تعني أن الموقع صادق.");
+
+  var rawHostPart = urlStr.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").split("/")[0];
+  if(/[^\x00-\x7F]/.test(rawHostPart))
+    add(25, "اسم النطاق فيه حروف غير لاتينية قد تُستخدم لتمويه الحروف (Homoglyph) بحيث يبدو مثل نطاق معروف وهو ليس كذلك.");
+  if(host.indexOf("xn--") > -1)
+    add(20, "النطاق بصيغة Punycode ‏(xn--) — تُستخدم أحيانًا لتقليد أسماء نطاقات مشهورة بحروف من لغات أخرى.");
+  if(isIP(host))
+    add(25, "الرابط يشير لعنوان IP مباشرة بدل اسم نطاق — المواقع الشرعية نادرًا ما تفعل ذلك.");
+  if(url.username || url.password)
+    add(30, "الرابط يحتوي علامة @ قبل اسم النطاق — خدعة كلاسيكية: المتصفح يذهب لما بعد @، وما قبلها مجرد تمويه.");
+  if(raw.indexOf("@") > -1 && !url.username && raw.split("@")[0].indexOf("://") === -1 && raw.indexOf("/") > raw.indexOf("@"))
+    add(10, "وجود @ في بداية الرابط قد يكون محاولة تمويه عن الوجهة الحقيقية.");
+
+  var tld = host.split(".").pop();
+  if(BAD_TLDS.indexOf(tld) > -1)
+    add(12, "امتداد النطاق (." + tld + ") من الامتدادات الرخيصة التي يكثر استخدامها في مواقع التصيّد.");
+  if(SHORTENERS.indexOf(reg) > -1 || SHORTENERS.indexOf(host) > -1)
+    add(18, "هذا رابط مختصر — الوجهة الحقيقية مخفية ولا يمكن الحكم عليها قبل فكّ الاختصار. لا تفتحه إلا من مصدر تثق به.");
+
+  /* انتحال العلامات */
+  var hostNorm = normalizeLeet(host.replace(/[-_.]/g, ""));
+  var pathNorm = normalizeLeet((url.pathname + url.search).toLowerCase());
+  BRANDS.forEach(function(b){
+    var brand = b[0], legit = b[1];
+    var isLegit = legit.some(function(d){ return reg === d || host === d || host.endsWith("." + d); });
+    if(isLegit) return;
+    if(hostNorm.indexOf(brand) > -1)
+      add(35, "اسم النطاق يحتوي «" + brand + "» لكنه ليس النطاق الرسمي (" + legit[0] + ") — مؤشر قوي على انتحال هوية.");
+    else if(pathNorm.indexOf(brand) > -1 && PHISH_WORDS.some(function(w){ return pathNorm.indexOf(w) > -1; }))
+      add(15, "الرابط يذكر «" + brand + "» في مساره مع كلمات حساسة، لكن النطاق نفسه ليس النطاق الرسمي.");
+  });
+
+  var labels = host.split(".");
+  var subCount = labels.length - reg.split(".").length;
+  if(subCount >= 3) add(12, "عدد كبير من النطاقات الفرعية (" + subCount + ") — أسلوب شائع لإخفاء النطاق الحقيقي في آخر الرابط.");
+  else if(subCount === 2) add(5, "نطاقان فرعيان — غير معتاد قليلًا، انتبه لاسم النطاق الحقيقي قبل أول /.");
+
+  var hyphens = (reg.match(/-/g) || []).length;
+  if(hyphens >= 3) add(10, "شرطات كثيرة في اسم النطاق (" + hyphens + ") — نمط شائع في نطاقات التصيّد المولّدة تلقائيًا.");
+  else if(hyphens === 2) add(4, "شرطتان في اسم النطاق — ملاحظة بسيطة.");
+  var digits = (reg.replace(/\.[^.]+$/, "").match(/\d/g) || []).length;
+  if(digits >= 4) add(10, "أرقام كثيرة في اسم النطاق (" + digits + ") — النطاقات الشرعية نادرًا ما تكون هكذا.");
+  if(/\d{4,}/.test(reg)) add(6, "سلسلة أرقام طويلة متصلة في النطاق.");
+
+  if(urlStr.length > 120) add(10, "الرابط طويل جدًا (" + urlStr.length + " حرف) — قد يخفي الوجهة الحقيقية.");
+  else if(urlStr.length > 75) add(5, "الرابط طويل نسبيًا (" + urlStr.length + " حرف).");
+  if(url.port && ["80","443"].indexOf(url.port) === -1)
+    add(12, "الرابط يستخدم منفذًا غير معتاد (" + url.port + ") — المواقع العامة تعمل عادة على 80/443.");
+  if(/%[0-9a-f]{2}/i.test(url.pathname) && (url.pathname.match(/%/g) || []).length >= 3)
+    add(8, "ترميزات % كثيرة في المسار — قد تخفي كلمات أو وجهة حقيقية.");
+  if(/\.(exe|apk|scr|bat|cmd|msi|dmg|jar|zip|rar)(\?|$)/i.test(url.pathname))
+    add(20, "الرابط ينزّل ملفًا تنفيذيًا أو مضغوطًا مباشرة — لا تنزّله إلا إذا كنت متأكدًا تمامًا من المصدر.");
+  var fullLower = urlStr.toLowerCase();
+  var foundWords = PHISH_WORDS.filter(function(w){ return fullLower.indexOf(w) > -1; });
+  if(foundWords.length >= 3) add(14, "كلمات ضغط/حساسية كثيرة في الرابط: " + foundWords.slice(0,6).join("، ") + ".");
+  else if(foundWords.length >= 1 && reg && BRANDS.some(function(b){ return hostNorm.indexOf(b[0]) > -1; }))
+    add(8, "كلمات حساسة في الرابط (" + foundWords.slice(0,4).join("، ") + ") مع اسم يشبه علامة معروفة.");
+
+  /* --- فحوصات حية: DNS + RDAP --- */
+  var dnsP = isIP(host) ? Promise.resolve(null)
+    : dohQuery(host, "A").catch(function(){ return {error:true}; });
+  var rdapP = isIP(host) ? Promise.resolve(null)
+    : rdapQuery(reg).catch(function(){ return {error:true}; });
+
+  Promise.all([dnsP, rdapP]).then(function(res){
+    var dns = res[0], rdap = res[1];
+    var dnsRecords = [];
+    if(dns && !dns.error){
+      dnsRecords = (dns.Answer || []).filter(function(a){ return a.type === 1; })
+        .map(function(a){ return a.data; });
+      if(dns.Status === 3) add(20, "النطاق غير موجود في DNS (NXDOMAIN) — الرابط لن يفتح أصلًا، أو أنه نطاق لم يُفعّل بعد.");
+      else if(dnsRecords.length === 0) add(12, "لا توجد سجلات A للنطاق — لا يوجد خادم ويب مرتبط به حاليًا.");
+      else add(-5, "النطاق يحلّ فعليًا في DNS إلى: " + dnsRecords.join("، ") + ".");
+    } else if(dns && dns.error){
+      add(0, "تعذّر الاستعلام عن DNS حاليًا، فلم يدخل في الدرجة.");
+    }
+    if(rdap && !rdap.error && !rdap.notFound && rdap.ageDays != null){
+      if(rdap.ageDays < 30) add(25, "النطاق مسجّل حديثًا جدًا: عمره " + ageText(rdap.ageDays) + " — أغلب مواقع التصيّد تُسجّل وتُستخدم فورًا.");
+      else if(rdap.ageDays < 90) add(15, "النطاق حديث التسجيل: عمره " + ageText(rdap.ageDays) + ".");
+      else if(rdap.ageDays < 180) add(8, "عمر النطاق " + ageText(rdap.ageDays) + " — حديث نسبيًا.");
+      else if(rdap.ageDays > 365) add(-10, "النطاق قديم: عمره " + ageText(rdap.ageDays) + " — مؤشر ثقة إيجابي.");
+      else add(0, "عمر النطاق " + ageText(rdap.ageDays) + ".");
+    } else if(rdap && rdap.notFound){
+      add(15, "لا يوجد سجل RDAP لهذا النطاق — قد يكون غير مسجّل أو امتداده لا يدعم RDAP.");
+    } else if(rdap && rdap.error){
+      add(0, "تعذّر جلب بيانات تسجيل النطاق (RDAP) لهذا الامتداد، فلم تدخل في الدرجة.");
+    }
+
+    var score = reasons.reduce(function(s, r){ return s + r.pts; }, 0);
+    score = Math.max(0, Math.min(100, score));
+    var verdict, color;
+    if(score >= 75){ verdict = "خطر عالٍ — لا تفتح الرابط"; color = "var(--red)"; }
+    else if(score >= 50){ verdict = "مشبوه بقوة — تجنّبه"; color = "#fb923c"; }
+    else if(score >= 25){ verdict = "يحتاج حذرًا — تحقق قبل الفتح"; color = "var(--amber)"; }
+    else { verdict = "لا مؤشرات خطورة واضحة"; color = "var(--green)"; }
+
+    reasons.sort(function(a, b){ return b.pts - a.pts; });
+    var html = '<div class="box"><div class="score-wrap">' +
+      '<div class="score-num" style="color:' + color + '">' + score + "<small>درجة الخطورة / 100</small></div>" +
+      '<div class="score-side"><div class="verdict" style="color:' + color + '">' + esc(verdict) + "</div>" +
+      '<div class="meter"><i style="width:' + score + "%;background:" + color + '"></i></div>' +
+      '<p class="hint" style="margin-top:8px">النطاق الحقيقي الذي سيذهب له المتصفح: ' + ltr(host) +
+      (reg !== host ? " — النطاق الأساسي: " + ltr(reg) : "") + "</p></div></div></div>";
+
+    html += '<div class="box"><h3>أسباب الدرجة</h3><ul class="reasons">' +
+      reasons.map(function(r){
+        return '<li class="' + r.kind + '"><span class="pts">' +
+          (r.pts > 0 ? "+" + r.pts : r.pts) + "</span><span>" + esc(r.text) + "</span></li>";
+      }).join("") + "</ul></div>";
+
+    if(rdap && !rdap.error && !rdap.notFound && (rdap.created || rdap.registrar)){
+      html += '<div class="box"><h3>بيانات تسجيل النطاق (RDAP)</h3><div class="kv">' +
+        (rdap.created ? '<div class="item"><span class="k">تاريخ التسجيل</span><span class="v">' + esc(fmtDate(rdap.created)) + "</span></div>" : "") +
+        (rdap.ageDays != null ? '<div class="item"><span class="k">عمر النطاق</span><span class="v">' + esc(ageText(rdap.ageDays)) + "</span></div>" : "") +
+        (rdap.registrar ? '<div class="item"><span class="k">المسجّل</span><span class="v">' + esc(rdap.registrar) + "</span></div>" : "") +
+        (rdap.expires ? '<div class="item"><span class="k">تاريخ الانتهاء</span><span class="v">' + esc(fmtDate(rdap.expires)) + "</span></div>" : "") +
+        "</div></div>";
+    }
+    html += '<p class="hint" style="margin-top:12px">الدرجة تقدير مبني على مؤشرات حقيقية، وليست ضمانًا: موقع قديم قد يُخترق، ورابط نظيف البنية قد يقود لصفحة خبيثة. إذا وصلك الرابط برسالة تطلب كلمة مرور أو رمز تحقق، فهو تصيّد مهما كانت الدرجة.</p>';
+    out.innerHTML = html;
+    setLoading(btn, false);
+  }).catch(function(e){
+    out.innerHTML = errBox(netErrText(e));
+    setLoading(btn, false);
+  });
+});
+
+/* ================= 2) تقرير أمان موقع ================= */
+function parseHeaders(text){
+  var headers = {}, statusLine = "";
+  String(text || "").split(/\r?\n/).forEach(function(line, i){
+    if(i === 0 && /^HTTP\//i.test(line)){ statusLine = line.trim(); return; }
+    var idx = line.indexOf(":");
+    if(idx > 0){
+      var k = line.slice(0, idx).trim().toLowerCase();
+      var v = line.slice(idx + 1).trim();
+      headers[k] = headers[k] ? headers[k] + ", " + v : v;
+    }
+  });
+  return {statusLine:statusLine, headers:headers};
+}
+$("report-form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var domain = cleanDomain($("report-input").value);
+  var out = $("report-result"), btn = $("report-btn");
+  if(!domain || domain.indexOf(".") === -1){
+    out.innerHTML = errBox("أدخل نطاقًا صحيحًا مثل example.com"); return;
+  }
+  setLoading(btn, true, "جارٍ الفحص الشامل…");
+  out.innerHTML = '<p class="hint">نفحص HTTPS والهيدرز وDNS وبيانات النطاق وموقع الخادم بالتوازي…</p>';
+
+  var reg = registrableDomain(domain);
+  var httpsP = fetchWithTimeout("https://" + domain + "/", {mode:"no-cors", cache:"no-store"}, 10000)
+    .then(function(){ return true; }).catch(function(){ return false; });
+  var headersP = fetchWithTimeout("https://api.hackertarget.com/httpheaders/?q=" + encodeURIComponent(domain), {}, 20000)
+    .then(function(r){ if(!r.ok) throw new Error("ht-" + r.status); return r.text(); })
+    .catch(function(e){ return {error:e}; });
+  function dnsSafe(name, type){
+    return dohQuery(name, type).catch(function(){ return {error:true}; });
+  }
+  var dnsP = Promise.all([
+    dnsSafe(domain,"A"), dnsSafe(domain,"AAAA"), dnsSafe(domain,"MX"),
+    dnsSafe(domain,"TXT"), dnsSafe("_dmarc." + reg,"TXT"), dnsSafe(reg,"CAA"), dnsSafe(domain,"NS")
+  ]);
+  var rdapP = rdapQuery(reg).catch(function(){ return {error:true}; });
+
+  Promise.all([httpsP, headersP, dnsP, rdapP]).then(function(res){
+    var httpsOk = res[0], headersRes = res[1], dns = res[2], rdap = res[3];
+    var checks = []; /* {name, status: pass|warn|fail|info, detail, pts, max} */
+    function check(name, status, detail, pts, max){
+      checks.push({name:name, status:status, detail:detail, pts:pts || 0, max:max || 0});
+    }
+
+    check("الاتصال المشفّر HTTPS",
+      httpsOk ? "pass" : "fail",
+      httpsOk ? "الموقع يستجيب عبر https:// من متصفحك مباشرة."
+              : "تعذّر الوصول للموقع عبر https:// من متصفحك — قد لا يدعم HTTPS أو أنه متوقف حاليًا.",
+      httpsOk ? 15 : 0, 15);
+
+    /* الهيدرز */
+    var rawHeaders = null;
+    if(headersRes && !headersRes.error && !/error|api count exceeded|invalid/i.test(String(headersRes).slice(0, 120))){
+      var parsed = parseHeaders(headersRes);
+      var h = parsed.headers;
+      rawHeaders = headersRes;
+      if(parsed.statusLine)
+        check("استجابة الخادم", "info", "ردّ الخادم الفعلي: " + parsed.statusLine + " (عبر خدمة HackerTarget).", 0, 0);
+      var csp = h["content-security-policy"];
+      check("HSTS — فرض HTTPS",
+        h["strict-transport-security"] ? "pass" : "fail",
+        h["strict-transport-security"] ? "موجود: " + h["strict-transport-security"]
+          : "غير موجود — المتصفح قد يتصل بـ HTTP أولًا قبل التحويل لـ HTTPS.",
+        h["strict-transport-security"] ? 10 : 0, 10);
+      check("Content-Security-Policy",
+        csp ? "pass" : "fail",
+        csp ? "موجود ويحدّ من مصادر السكربتات والمحتوى." : "غير موجود — حماية أضعف ضد حقن السكربتات (XSS).",
+        csp ? 12 : 0, 12);
+      var xfo = h["x-frame-options"];
+      var frameAnc = csp && /frame-ancestors/i.test(csp);
+      check("الحماية من التضمين (Clickjacking)",
+        (xfo || frameAnc) ? "pass" : "fail",
+        xfo ? "X-Frame-Options: " + xfo
+          : (frameAnc ? "محمي عبر frame-ancestors داخل CSP."
+                      : "لا X-Frame-Options ولا frame-ancestors — الصفحة قد تُضمّن داخل موقع خبيث."),
+        (xfo || frameAnc) ? 8 : 0, 8);
+      var xcto = (h["x-content-type-options"] || "").toLowerCase();
+      check("X-Content-Type-Options",
+        xcto.indexOf("nosniff") > -1 ? "pass" : "fail",
+        xcto.indexOf("nosniff") > -1 ? "nosniff — يمنع تخمين نوع الملفات."
+          : "غير موجود أو بلا nosniff — المتصفح قد يخمّن نوع المحتوى بشكل خطير.",
+        xcto.indexOf("nosniff") > -1 ? 6 : 0, 6);
+      check("Referrer-Policy",
+        h["referrer-policy"] ? "pass" : "warn",
+        h["referrer-policy"] ? "موجود: " + h["referrer-policy"]
+          : "غير موجود — قد تتسرب روابط الصفحات كاملة لمواقع خارجية.",
+        h["referrer-policy"] ? 5 : 0, 5);
+      check("Permissions-Policy",
+        h["permissions-policy"] ? "pass" : "warn",
+        h["permissions-policy"] ? "موجود — يقيّد صلاحيات المتصفح (كاميرا، موقع…)."
+          : "غير موجود — لا قيود معلنة على صلاحيات المتصفح الحساسة.",
+        h["permissions-policy"] ? 5 : 0, 5);
+      if(h["server"] || h["x-powered-by"])
+        check("كشف معلومات الخادم", "warn",
+          "الخادم يعلن عن نفسه: " + [h["server"], h["x-powered-by"]].filter(Boolean).join(" / ") +
+          " — معلومة تساعد المهاجم على اختيار الثغرات.", 0, 4);
+      else
+        check("كشف معلومات الخادم", "pass", "لا هيدر Server مفصّل ولا X-Powered-By في الرد.", 4, 4);
+    } else {
+      check("هيدرز الأمان", "info",
+        "تعذّر جلب الهيدرز عبر خدمة HackerTarget حاليًا (قد تكون بلغت حد الاستخدام اليومي المجاني)، فلم تدخل في التقدير. جرّب لاحقًا.", 0, 0);
+    }
+
+    /* DNS */
+    function answers(d, type){
+      if(!d || d.error) return null;
+      return (d.Answer || []).filter(function(a){ return a.type === type; }).map(function(a){ return a.data; });
+    }
+    var aRec = answers(dns[0],1), aaaaRec = answers(dns[1],28), mxRec = answers(dns[2],15),
+        txtRec = answers(dns[3],16), dmarcRec = answers(dns[4],16),
+        caaRec = answers(dns[5],257), nsRec = answers(dns[6],2);
+    if(aRec === null) check("سجلات DNS", "info", "تعذّر الاستعلام عن DNS حاليًا.", 0, 0);
+    else {
+      check("سجل A (IPv4)", aRec.length ? "pass" : "fail",
+        aRec.length ? "يُحلّ إلى: " + aRec.join("، ") : "لا يوجد سجل A — النطاق لا يشير لخادم ويب.",
+        aRec.length ? 5 : 0, 5);
+      check("سجل AAAA (IPv6)", aaaaRec && aaaaRec.length ? "pass" : "warn",
+        aaaaRec && aaaaRec.length ? "يدعم IPv6: " + aaaaRec.join("، ") : "لا يوجد سجل AAAA — الموقع يعمل بـ IPv4 فقط.",
+        aaaaRec && aaaaRec.length ? 3 : 0, 3);
+      var spf = (txtRec || []).filter(function(t){ return /v=spf1/i.test(t); });
+      if(mxRec && mxRec.length){
+        check("بريد النطاق MX + SPF", spf.length ? "pass" : "warn",
+          "خوادم البريد: " + mxRec.join("، ") + (spf.length
+            ? " — وسجل SPF موجود يحدّد من يحق له الإرسال باسم النطاق."
+            : " — لكن لا سجل SPF، ما يسهّل انتحال بريد النطاق."),
+          spf.length ? 6 : 2, 6);
+        var dmarc = (dmarcRec || []).filter(function(t){ return /v=DMARC1/i.test(t); });
+        var dmarcPolicy = dmarc.length ? (/p=(none|quarantine|reject)/i.exec(dmarc[0]) || [])[1] : null;
+        check("DMARC — حماية انتحال البريد",
+          dmarc.length ? (dmarcPolicy === "none" ? "warn" : "pass") : "fail",
+          dmarc.length
+            ? "موجود بسياسة p=" + (dmarcPolicy || "?") + (dmarcPolicy === "none" ? " — وضع مراقبة فقط، لا يمنع الانتحال فعليًا." : " — يوجّه خوادم البريد لرفض/عزل الرسائل المنتحلة.")
+            : "غير موجود — لا تعليمات لخوادم البريد حول الرسائل المنتحلة باسم النطاق.",
+          dmarc.length ? (dmarcPolicy === "none" ? 3 : 6) : 0, 6);
+      } else {
+        check("بريد النطاق MX", "info", "لا توجد سجلات MX — النطاق لا يستقبل بريدًا (قد يكون مقصودًا).", 0, 0);
+      }
+      check("CAA — تقييد جهات إصدار الشهادات", caaRec && caaRec.length ? "pass" : "warn",
+        caaRec && caaRec.length ? "موجود: " + caaRec.join("، ")
+          : "غير موجود — أي جهة إصدار شهادات تستطيع إصدار شهادة للنطاق.",
+        caaRec && caaRec.length ? 3 : 0, 3);
+      if(nsRec && nsRec.length)
+        check("خوادم الأسماء NS", "info", nsRec.join("، "), 0, 0);
+    }
+
+    /* RDAP */
+    if(rdap && !rdap.error && !rdap.notFound && rdap.ageDays != null){
+      var ageStatus = rdap.ageDays > 365 ? "pass" : (rdap.ageDays > 90 ? "warn" : "fail");
+      check("عمر النطاق وسجلّه", ageStatus,
+        "مسجّل منذ " + ageText(rdap.ageDays) +
+        (rdap.registrar ? " لدى " + rdap.registrar : "") +
+        (rdap.expires ? "، وينتهي " + fmtDate(rdap.expires) : "") + ".",
+        rdap.ageDays > 365 ? 5 : (rdap.ageDays > 90 ? 3 : 0), 5);
+    } else if(rdap && rdap.notFound){
+      check("عمر النطاق وسجلّه", "warn", "لا سجل RDAP ظاهر لهذا النطاق/الامتداد.", 0, 0);
+    } else {
+      check("عمر النطاق وسجلّه", "info", "تعذّر جلب بيانات RDAP لهذا الامتداد، فلم تدخل في التقدير.", 0, 0);
+    }
+
+    /* موقع الخادم */
+    var ipP = (aRec && aRec.length)
+      ? ipWho(aRec[0]).catch(function(){ return null; })
+      : Promise.resolve(null);
+    return ipP.then(function(ipInfo){
+      var totalPts = checks.reduce(function(s,c){ return s + c.pts; }, 0);
+      var totalMax = checks.reduce(function(s,c){ return s + c.max; }, 0);
+      var pct = totalMax ? Math.round(totalPts / totalMax * 100) : 0;
+      var grade = pct >= 90 ? "A" : pct >= 80 ? "B" : pct >= 65 ? "C" : pct >= 50 ? "D" : pct >= 35 ? "E" : "F";
+      var gradeColor = pct >= 80 ? "var(--green)" : pct >= 65 ? "var(--gold2)" : pct >= 50 ? "var(--amber)" : "var(--red)";
+      var badgeLabel = {pass:"ناجح", warn:"تنبيه", fail:"فاشل", info:"معلومة"};
+
+      var html = '<div class="box"><div class="score-wrap">' +
+        '<div class="grade" style="color:' + gradeColor + ";border-color:" + gradeColor + '">' + grade + "</div>" +
+        '<div class="score-side"><div class="verdict">تقرير ' + ltr(domain) + "</div>" +
+        '<div class="meter"><i style="width:' + pct + "%;background:" + gradeColor + '"></i></div>' +
+        '<p class="hint" style="margin-top:8px">النتيجة ' + pct + "% — محسوبة من " +
+        checks.filter(function(c){ return c.max > 0; }).length +
+        " فحصًا تمّ فعليًا (" + totalPts + " من " + totalMax + " نقطة). الفحوصات المتعذّرة لا تُحسب ضد الموقع ولا لصالحه.</p></div></div></div>";
+
+      html += '<div class="box"><h3>تفاصيل الفحوصات</h3>' + checks.map(function(c){
+        return '<div class="check-row"><span class="badge ' + c.status + '">' + badgeLabel[c.status] + "</span>" +
+          '<div class="body"><div class="name">' + esc(c.name) +
+          (c.max ? ' <span class="hint">(' + c.pts + "/" + c.max + ")</span>" : "") + "</div>" +
+          '<div class="detail">' + esc(c.detail) + "</div></div></div>";
+      }).join("") + "</div>";
+
+      if(ipInfo){
+        html += '<div class="box"><h3>موقع الخادم ومزوده</h3>' + ipInfoHTML(ipInfo) + "</div>";
+      }
+      if(rawHeaders){
+        html += '<div class="box"><h3>هيدرز الرد الخام (كما وصلت من الخادم)</h3><pre class="raw">' +
+          esc(rawHeaders.trim()) + "</pre></div>";
+      }
+      html += '<p class="hint" style="margin-top:12px">حدود هذا الفحص بصراحة: إعدادات الكوكيز (Secure/HttpOnly/SameSite) وتفاصيل شهادة TLS وسلاسلها لا يمكن قراءتها من متصفح عبر النطاقات، فليست ضمن التقدير. التقدير يقيس إعدادات الأمان المعلنة، لا سلامة كود الموقع من الثغرات.</p>';
+      out.innerHTML = html;
+      setLoading(btn, false);
+    });
+  }).catch(function(e){
+    out.innerHTML = errBox(netErrText(e));
+    setLoading(btn, false);
+  });
+});
+
+/* ================= 3) بحث DNS ================= */
+$("dns-form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var domain = cleanDomain($("dns-input").value);
+  var type = $("dns-type").value;
+  var out = $("dns-result"), btn = $("dns-btn");
+  if(!domain){ out.innerHTML = errBox("أدخل نطاقًا أولًا."); return; }
+  setLoading(btn, true, "جارٍ الاستعلام…");
+  var types = type === "ALL" ? ["A","AAAA","CNAME","MX","TXT","NS","SOA","CAA"] : [type];
+  Promise.all(types.map(function(t){
+    return dohQuery(domain, t).then(
+      function(d){ return {type:t, data:d}; },
+      function(e){ return {type:t, error:e}; });
+  })).then(function(results){
+    var rows = [], notes = [];
+    results.forEach(function(r){
+      if(r.error){ notes.push("تعذّر استعلام " + r.type + "."); return; }
+      var d = r.data;
+      if(d.Status !== 0){
+        notes.push(r.type + ": " + (DNS_STATUS[d.Status] || ("حالة DNS رقم " + d.Status)) + ".");
+        return;
+      }
+      var answers = d.Answer || [];
+      if(!answers.length){ notes.push("لا توجد سجلات " + r.type + " لهذا النطاق."); return; }
+      answers.forEach(function(a){
+        rows.push({type:DNS_TYPES[a.type] || r.type, name:a.name, ttl:a.TTL, data:a.data});
+      });
+    });
+    var html = "";
+    if(rows.length){
+      html += '<div class="box"><h3>سجلات ' + ltr(domain) + ' — ' + rows.length + ' سجل</h3>' +
+        '<div class="table-wrap"><table><thead><tr><th>النوع</th><th>الاسم</th><th>TTL (ثانية)</th><th>القيمة</th></tr></thead><tbody>' +
+        rows.map(function(r){
+          return "<tr><td>" + esc(r.type) + '</td><td class="mono">' + esc(r.name) +
+            '</td><td class="mono">' + esc(r.ttl) + '</td><td class="mono">' + esc(r.data) + "</td></tr>";
+        }).join("") + "</tbody></table></div></div>";
+    } else {
+      html += errBox("لا توجد سجلات من النوع المطلوب لهذا النطاق. تأكد من كتابة النطاق، أو جرّب «كل الأنواع».");
+    }
+    if(notes.length)
+      html += '<div class="box"><h3>ملاحظات</h3><ul class="reasons">' +
+        notes.map(function(n){ return '<li><span class="pts">i</span><span>' + esc(n) + "</span></li>"; }).join("") +
+        "</ul></div>";
+    html += '<p class="hint" style="margin-top:10px">المصدر: DNS-over-HTTPS من Google ‏(dns.google) — نتائج مباشرة وقت الاستعلام، وقد تختلف عن مزودك بسبب التخزين المؤقت (TTL).</p>';
+    out.innerHTML = html;
+    setLoading(btn, false);
+  }).catch(function(e){
+    out.innerHTML = errBox(netErrText(e));
+    setLoading(btn, false);
+  });
+});
+
+/* ================= 4) بحث IP / نطاق ================= */
+$("iplookup-form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var raw = $("iplookup-input").value.trim();
+  var out = $("iplookup-result"), btn = $("iplookup-btn");
+  if(!raw){ out.innerHTML = errBox("أدخل عنوان IP أو نطاقًا أولًا."); return; }
+  setLoading(btn, true, "جارٍ البحث…");
+  out.innerHTML = "";
+
+  function showIP(ip, viaDomain, extra){
+    return ipWho(ip).then(function(d){
+      var html = '<div class="box"><h3>' +
+        (viaDomain ? "نتيجة " + ltr(viaDomain) + " ← " + ltr(ip) : "نتيجة " + ltr(ip)) + "</h3>" +
+        ipInfoHTML(d) + "</div>";
+      if(extra) html += extra;
+      out.innerHTML = html;
+      setLoading(btn, false);
+    });
+  }
+  if(isIP(raw)){
+    showIP(raw, null, null).catch(function(e){
+      out.innerHTML = errBox("تعذّر جلب بيانات هذا العنوان. " + netErrText(e));
+      setLoading(btn, false);
+    });
+    return;
+  }
+  var domain = cleanDomain(raw);
+  if(!domain || domain.indexOf(".") === -1){
+    out.innerHTML = errBox("هذا لا يبدو عنوان IP ولا نطاقًا صحيحًا.");
+    setLoading(btn, false);
+    return;
+  }
+  Promise.all([
+    dohQuery(domain, "A").catch(function(){ return {error:true}; }),
+    dohQuery(domain, "AAAA").catch(function(){ return {error:true}; })
+  ]).then(function(res){
+    var a = (!res[0].error && res[0].Answer) ? res[0].Answer.filter(function(x){ return x.type === 1; }).map(function(x){ return x.data; }) : [];
+    var aaaa = (!res[1].error && res[1].Answer) ? res[1].Answer.filter(function(x){ return x.type === 28; }).map(function(x){ return x.data; }) : [];
+    if(res[0].Status === 3){
+      out.innerHTML = errBox("النطاق " + domain + " غير موجود في DNS (NXDOMAIN).");
+      setLoading(btn, false); return;
+    }
+    if(!a.length && !aaaa.length){
+      out.innerHTML = errBox("النطاق موجود لكن لا سجلات A/AAAA له — لا خادم مرتبطًا به حاليًا.");
+      setLoading(btn, false); return;
+    }
+    var extra = "";
+    if(a.length > 1 || aaaa.length)
+      extra = '<div class="box"><h3>كل العناوين المرتبطة بالنطاق</h3><div class="kv">' +
+        a.map(function(ip){ return '<div class="item"><span class="k">IPv4</span><span class="v">' + ltr(ip) + "</span></div>"; }).join("") +
+        aaaa.map(function(ip){ return '<div class="item"><span class="k">IPv6</span><span class="v">' + ltr(ip) + "</span></div>"; }).join("") +
+        '</div><p class="hint">عرضنا بيانات أول عنوان IPv4؛ ابحث عن أي عنوان آخر بلصقه مباشرة.</p></div>';
+    return showIP(a[0] || aaaa[0], domain, extra);
+  }).catch(function(e){
+    out.innerHTML = errBox(netErrText(e));
+    setLoading(btn, false);
+  });
+});
+
+/* ================= 5) شبكتي وعنواني ================= */
+function webrtcLocalIPs(){
+  return new Promise(function(resolve){
+    var found = {}, done = false;
+    function finish(){
+      if(done) return; done = true;
+      resolve(Object.keys(found));
+    }
+    try{
+      var pc = new RTCPeerConnection({iceServers:[]});
+      pc.createDataChannel("probe");
+      pc.onicecandidate = function(e){
+        if(!e.candidate){ finish(); return; }
+        var m = /([0-9]{1,3}(?:\.[0-9]{1,3}){3}|[0-9a-f]{0,4}(?::[0-9a-f]{0,4}){2,7}|[a-z0-9-]+\.local)/i
+          .exec(e.candidate.candidate || "");
+        if(m) found[m[1]] = true;
+      };
+      pc.createOffer().then(function(o){ return pc.setLocalDescription(o); })
+        .catch(finish);
+      setTimeout(function(){ try{ pc.close(); }catch(e){} finish(); }, 3500);
+    }catch(e){ finish(); }
+  });
+}
+function loadMyNetwork(){
+  var out = $("mynetwork-result"), btn = $("mynetwork-btn");
+  setLoading(btn, true, "جارٍ الجلب…");
+  out.innerHTML = '<p class="hint">نجلب عنوانك العام من ipify وبياناته من ipwho.is، ونحاول قراءة العنوان المحلي عبر WebRTC…</p>';
+
+  var ipP = fetchWithTimeout("https://api.ipify.org?format=json")
+    .then(function(r){ if(!r.ok) throw new Error("ipify"); return r.json(); })
+    .then(function(d){ return d.ip; })
+    .catch(function(){ return null; });
+  var whoP = ipP.then(function(ip){
+    return ipWho(ip || "").catch(function(){ return null; });
+  });
+  var rtcP = webrtcLocalIPs();
+
+  Promise.all([ipP, whoP, rtcP]).then(function(res){
+    var ip = res[0], who = res[1], localIPs = res[2];
+    var html = "";
+    if(who){
+      html += '<div class="box"><h3>عنوانك العام ومزودك</h3>' + ipInfoHTML(who) + "</div>";
+    } else if(ip){
+      html += '<div class="box"><h3>عنوانك العام</h3><div class="kv">' +
+        '<div class="item"><span class="k">IP العام</span><span class="v">' + ltr(ip) + "</span></div></div>" +
+        '<p class="hint">تعذّر جلب بيانات الموقع والمزود من ipwho.is حاليًا.</p></div>';
+    } else {
+      html += errBox("تعذّر جلب عنوانك العام — تأكد من اتصالك بالإنترنت وحاول مرة ثانية.");
+    }
+
+    var realLocal = localIPs.filter(function(x){ return x.indexOf(".local") === -1; });
+    var masked = localIPs.filter(function(x){ return x.indexOf(".local") > -1; });
+    html += '<div class="box"><h3>عنوانك المحلي (WebRTC)</h3>';
+    if(realLocal.length){
+      html += '<div class="kv">' + realLocal.map(function(x){
+        return '<div class="item"><span class="k">IP محلي</span><span class="v">' + ltr(x) + "</span></div>";
+      }).join("") + "</div>" +
+      '<p class="hint">هذا عنوان جهازك داخل شبكتك المحلية، قرأه المتصفح عبر WebRTC. ظهوره هنا يعني أن المواقع قد تراه أيضًا ما لم تعطّل WebRTC أو تستخدم VPN يمنع التسرّب.</p>';
+    } else if(masked.length){
+      html += '<p style="margin:0;line-height:1.9;color:var(--muted)">متصفحك يخفي عنوانك المحلي خلف اسم mDNS عشوائي (' +
+        ltr(masked[0]) + ") — هذا سلوك حماية حديث في Chrome وأمثاله، فلا يظهر IP المحلي الحقيقي للمواقع. " +
+        "لمعرفته: إعدادات الواي فاي في جهازك، أو أداة كاشف الأجهزة في نسختك المحلية.</p>";
+    } else {
+      html += '<p style="margin:0;line-height:1.9;color:var(--muted)">تعذّرت قراءة العنوان المحلي عبر WebRTC — المتصفح أو إضافة حماية تحجبها، وهذا جيد لخصوصيتك. ' +
+        "لمعرفة عنوانك المحلي: إعدادات الواي فاي في جهازك، أو نسختك المحلية من Cyber Hub.</p>";
+    }
+    html += "</div>";
+
+    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    var items = [
+      ["حالة الاتصال", navigator.onLine ? "متصل" : "غير متصل"],
+      ["لغة المتصفح", navigator.language],
+      ["المنطقة الزمنية للجهاز", (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone],
+      ["دقة الشاشة", screen.width + " × " + screen.height],
+      ["نوى المعالج المعلنة", navigator.hardwareConcurrency ? String(navigator.hardwareConcurrency) : null],
+      ["ذاكرة الجهاز التقريبية", navigator.deviceMemory ? navigator.deviceMemory + " GB" : null]
+    ];
+    if(conn){
+      var typeMap = {"slow-2g":"بطيء جدًا (2G)", "2g":"2G", "3g":"3G", "4g":"4G / سريع"};
+      items.push(["نوع الاتصال الفعّال", typeMap[conn.effectiveType] || conn.effectiveType]);
+      if(conn.downlink) items.push(["سرعة التنزيل التقديرية", conn.downlink + " Mbps"]);
+      if(conn.rtt != null) items.push(["زمن الاستجابة التقديري RTT", conn.rtt + " ms"]);
+      if(conn.saveData) items.push(["وضع توفير البيانات", "مفعّل"]);
+    }
+    html += '<div class="box"><h3>معلومات المتصفح والاتصال</h3><div class="kv">' +
+      items.filter(function(it){ return it[1]; }).map(function(it){
+        return '<div class="item"><span class="k">' + esc(it[0]) + '</span><span class="v">' + esc(it[1]) + "</span></div>";
+      }).join("") + "</div>" +
+      (conn ? "" : '<p class="hint">متصفحك لا يعرض معلومات نوع الاتصال (navigator.connection غير مدعومة فيه، مثل Safari).</p>') +
+      '<p class="hint">وكيل المستخدم: ' + ltr(navigator.userAgent) + "</p></div>";
+
+    out.innerHTML = html;
+    setLoading(btn, false);
+  }).catch(function(e){
+    out.innerHTML = errBox(netErrText(e));
+    setLoading(btn, false);
+  });
+}
+$("mynetwork-btn").addEventListener("click", loadMyNetwork);
+
+/* ================= 6) مرسل Webhook ديسكورد ================= */
+$("webhook-msg").addEventListener("input", function(){
+  $("webhook-count").textContent = this.value.length + " / 2000 حرف";
+});
+$("webhook-form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var url = $("webhook-url").value.trim();
+  var msg = $("webhook-msg").value;
+  var name = $("webhook-name").value.trim();
+  var avatar = $("webhook-avatar").value.trim();
+  var out = $("webhook-result"), btn = $("webhook-btn");
+
+  if(!/^https:\/\/(canary\.|ptb\.)?discord(app)?\.com\/api\/webhooks\/\d+\/[\w-]+/.test(url)){
+    out.innerHTML = errBox("رابط الـ Webhook غير صالح. الشكل الصحيح: https://discord.com/api/webhooks/رقم/رمز — انسخه من إعدادات القناة ← التكاملات ← Webhooks.");
+    return;
+  }
+  if(!msg.trim()){ out.innerHTML = errBox("اكتب رسالة أولًا."); return; }
+  if(avatar && !/^https:\/\//i.test(avatar)){
+    out.innerHTML = errBox("رابط صورة المرسل يجب أن يبدأ بـ https:// أو اتركه فارغًا.");
+    return;
+  }
+  var payload = {content: msg};
+  if(name) payload.username = name;
+  if(avatar) payload.avatar_url = avatar;
+  var sendUrl = url + (url.indexOf("?") > -1 ? "&" : "?") + "wait=true";
+
+  setLoading(btn, true, "جارٍ الإرسال لديسكورد…");
+  out.innerHTML = "";
+  fetchWithTimeout(sendUrl, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+  }, 15000).then(function(r){
+    return r.text().then(function(text){
+      var data = null;
+      try{ data = JSON.parse(text); }catch(e){}
+      if(r.ok && data && data.id){
+        out.innerHTML = '<div class="ok"><b>وصلت الرسالة ✓</b> أكّد ديسكورد استلامها بمعرّف رسالة ' +
+          ltr(data.id) + " في قناة " + ltr(data.channel_id || "") +
+          '. افتح القناة وستجدها هناك.</div>';
+        $("webhook-msg").value = "";
+        $("webhook-count").textContent = "0 / 2000 حرف";
+      } else if(r.status === 404){
+        out.innerHTML = errBox("ديسكورد ردّ بـ 404: هذا الـ Webhook غير موجود — قد يكون حُذف أو الرابط ناقص. أنشئ واحدًا جديدًا من إعدادات القناة.");
+      } else if(r.status === 401 || r.status === 403){
+        out.innerHTML = errBox("ديسكورد رفض الرابط (" + r.status + "): الرمز غير صحيح أو الـ Webhook معطّل.");
+      } else if(r.status === 429){
+        var wait = data && data.retry_after ? Math.ceil(data.retry_after) : null;
+        out.innerHTML = errBox("تجاوزت حد إرسال ديسكورد (429)." + (wait ? " انتظر " + wait + " ثانية وحاول مرة ثانية." : " انتظر قليلًا وحاول مرة ثانية."));
+      } else {
+        out.innerHTML = errBox("ديسكورد ردّ بحالة " + r.status +
+          (data && data.message ? ": " + data.message : "") +
+          ". تأكد من الرابط والرسالة وحاول مرة ثانية.");
+      }
+      setLoading(btn, false);
+    });
+  }).catch(function(e){
+    out.innerHTML = errBox("تعذّر الوصول لديسكورد. " + netErrText(e));
+    setLoading(btn, false);
+  });
+});
+
+/* ================= 7) مولّد كلمات المرور ================= */
+function secureRandomInt(max){
+  var limit = Math.floor(4294967296 / max) * max;
+  var buf = new Uint32Array(1);
+  do{ crypto.getRandomValues(buf); }while(buf[0] >= limit);
+  return buf[0] % max;
+}
+function passwordCharsets(){
+  var ambiguous = $("pwgen-ambiguous").checked;
+  var sets = [];
+  if($("pwgen-upper").checked) sets.push(ambiguous ? "ABCDEFGHJKLMNPQRSTUVWXYZ" : "ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+  if($("pwgen-lower").checked) sets.push(ambiguous ? "abcdefghjkmnpqrstuvwxyz" : "abcdefghijklmnopqrstuvwxyz");
+  if($("pwgen-digits").checked) sets.push(ambiguous ? "23456789" : "0123456789");
+  if($("pwgen-symbols").checked) sets.push("!@#$%^&*()-_=+[]{};:,.<>?");
+  return sets;
+}
+function generatePassword(){
+  var sets = passwordCharsets();
+  var len = +$("pwgen-len").value;
+  if(!sets.length){
+    $("pwgen-out").value = "";
+    $("pwgen-entropy").textContent = "اختر مجموعة حروف واحدة على الأقل.";
+    return;
+  }
+  var all = sets.join("");
+  var chars = sets.map(function(s){ return s[secureRandomInt(s.length)]; });
+  while(chars.length < len) chars.push(all[secureRandomInt(all.length)]);
+  for(var i = chars.length - 1; i > 0; i--){
+    var j = secureRandomInt(i + 1);
+    var t = chars[i]; chars[i] = chars[j]; chars[j] = t;
+  }
+  $("pwgen-out").value = chars.join("");
+  var bits = Math.round(len * Math.log2(all.length));
+  var label = bits >= 100 ? "ممتازة" : bits >= 80 ? "قوية جدًا" : bits >= 60 ? "قوية" : bits >= 45 ? "متوسطة" : "ضعيفة";
+  $("pwgen-entropy").textContent = "الإنتروبيا التقديرية: " + bits + " بت — قوة " + label +
+    " (مجموعة من " + all.length + " حرفًا ممكنًا).";
+}
+$("pwgen-len").addEventListener("input", function(){
+  $("pwgen-len-label").textContent = this.value;
+  generatePassword();
+});
+["pwgen-upper","pwgen-lower","pwgen-digits","pwgen-symbols","pwgen-ambiguous"].forEach(function(id){
+  $(id).addEventListener("change", generatePassword);
+});
+$("pwgen-btn").addEventListener("click", generatePassword);
+$("pwgen-copy").addEventListener("click", function(){
+  copyText($("pwgen-out").value, "تم نسخ كلمة المرور ✓ الصقها في مدير كلمات مرورك");
+});
+
+/* ================= 8) محلّل قوة كلمة المرور ================= */
+var COMMON_PASSWORDS = ["123456","123456789","12345","12345678","password","qwerty","1234567","111111","1234567890","123123","abc123","1234","password1","iloveyou","1q2w3e4r","000000","qwerty123","zaq12wsx","dragon","sunshine","princess","letmein","654321","monkey","27653","1qaz2wsx","123321","qwertyuiop","superman","asdfghjkl","football","admin","welcome","login","passw0rd","starwars","whatever","freedom","trustno1","batman","soccer","killer","george","computer","michelle","jessica","pepper","1111","zxcvbnm","123qwe","michael","shadow","ashley","jordan","jennifer","hunter","buster","harley","ranger","daniel","hannah","123456a","123456789a","a123456","abcd1234","qazwsx","123qweasd","12345678910","1234567891","123456789q","123456789w","q123456","1q2w3e","qwe123","123456789z","123456789x","saudi","riyadh","123456789s","mohammed","mohamed","ahmed","khaled","abdullah","sultan","faisal","nasser","rakan"];
+function crackTimeText(bits){
+  /* متوسط زمن الكسر = نصف فضاء البحث، بهجوم 10 مليارات محاولة/ثانية (هاش سريع، عتاد قوي) */
+  var seconds = Math.pow(2, bits - 1) / 1e10;
+  if(seconds < 1) return "أقل من ثانية";
+  if(seconds < 60) return Math.round(seconds) + " ثانية";
+  if(seconds < 3600) return Math.round(seconds / 60) + " دقيقة";
+  if(seconds < 86400) return Math.round(seconds / 3600) + " ساعة";
+  if(seconds < 86400 * 365) return Math.round(seconds / 86400) + " يوم";
+  var years = seconds / (86400 * 365);
+  if(years < 1000) return Math.round(years) + " سنة";
+  if(years < 1e6) return Math.round(years / 1000) + " ألف سنة";
+  if(years < 1e9) return Math.round(years / 1e6) + " مليون سنة";
+  if(years < 1e12) return Math.round(years / 1e9) + " مليار سنة";
+  return "أكثر من تريليون سنة";
+}
+function analyzePassword(pw){
+  var out = $("pwcheck-result");
+  if(!pw){ out.innerHTML = ""; return; }
+  var hasLower = /[a-z]/.test(pw), hasUpper = /[A-Z]/.test(pw),
+      hasDigit = /\d/.test(pw), hasSymbol = /[^a-zA-Z0-9]/.test(pw),
+      hasArabic = /[\u0600-\u06FF]/.test(pw);
+  var pool = (hasLower ? 26 : 0) + (hasUpper ? 26 : 0) + (hasDigit ? 10 : 0) +
+             (hasSymbol ? 33 : 0) + (hasArabic ? 36 : 0);
+  var bits = pw.length * Math.log2(Math.max(pool, 2));
+  var feedback = [];
+  var lower = pw.toLowerCase();
+
+  if(COMMON_PASSWORDS.indexOf(lower) > -1){
+    bits = Math.min(bits, 8);
+    feedback.push(["bad","هذي من أشهر كلمات المرور في العالم — موجودة في أول قوائم التخمين. غيّرها فورًا."]);
+  }
+  if(/^(.)\1+$/.test(pw)){ bits = Math.min(bits, 6); feedback.push(["bad","حرف واحد مكرر — تُكسر فورًا."]); }
+  if(/(.)\1{2,}/.test(pw)){ bits -= 6; feedback.push(["warn","تكرار نفس الحرف 3 مرات أو أكثر يضعفها."]); }
+  if(/(012|123|234|345|456|567|678|789|abc|bcd|cde|def|xyz|qwerty|asdf|zxcv)/i.test(pw)){
+    bits -= 10; feedback.push(["warn","فيها تسلسل لوحة مفاتيح أو أرقام متتالية (123 / abc / qwerty) — أول ما يجربه المهاجم."]);
+  }
+  if(/(19|20)\d{2}/.test(pw)){ bits -= 5; feedback.push(["warn","فيها سنة (ميلادك غالبًا) — معلومة سهلة التخمين عنك."]); }
+  if(pw.length < 8) feedback.push(["bad","أقصر من 8 حروف — قصيرة جدًا مهما كانت حروفها."]);
+  else if(pw.length < 12) feedback.push(["warn","الطول أهم من التعقيد: 14 حرفًا فأكثر أفضل بكثير."]);
+  else feedback.push(["good","الطول جيد (" + pw.length + " حرف)."]);
+  var classes = [hasLower, hasUpper, hasDigit, hasSymbol, hasArabic].filter(Boolean).length;
+  if(classes <= 1) feedback.push(["warn","نوع حروف واحد فقط — امزج حروفًا كبيرة وصغيرة وأرقامًا ورموزًا."]);
+  else if(classes >= 4) feedback.push(["good","مزيج ممتاز من أنواع الحروف."]);
+  if(/^[a-zA-Z]+$/.test(pw) && pw.length < 16)
+    feedback.push(["warn","حروف فقط بدون أرقام أو رموز — قوائم الكلمات تكسرها أسرع من التقدير النظري."]);
+  bits = Math.max(1, Math.round(bits));
+
+  var label, color, pct;
+  if(bits < 28){ label = "ضعيفة جدًا"; color = "var(--red)"; pct = 12; }
+  else if(bits < 45){ label = "ضعيفة"; color = "#fb923c"; pct = 30; }
+  else if(bits < 65){ label = "متوسطة"; color = "var(--amber)"; pct = 52; }
+  else if(bits < 90){ label = "قوية"; color = "var(--teal)"; pct = 74; }
+  else if(bits < 120){ label = "قوية جدًا"; color = "var(--green)"; pct = 90; }
+  else { label = "ممتازة"; color = "var(--green)"; pct = 100; }
+
+  out.innerHTML = '<div class="box"><div class="score-wrap">' +
+    '<div class="score-num" style="color:' + color + '">' + bits + "<small>بت إنتروبيا</small></div>" +
+    '<div class="score-side"><div class="verdict" style="color:' + color + '">' + label + "</div>" +
+    '<div class="meter"><i style="width:' + pct + "%;background:" + color + '"></i></div>' +
+    '<p class="hint" style="margin-top:8px">وقت الكسر التقديري بهجوم تخمين شامل (10 مليارات محاولة/ثانية، هاش سريع): <b style="color:var(--text)">' +
+    esc(crackTimeText(bits)) + "</b>. ضد هاش بطيء مثل bcrypt أو مع تحقق بخطوتين يصبح الكسر أصعب بمراحل.</p></div></div></div>" +
+    '<div class="box"><h3>ملاحظات</h3><ul class="reasons">' +
+    feedback.map(function(f){
+      return '<li class="' + (f[0] === "bad" ? "bad" : f[0] === "good" ? "good" : "") + '">' +
+        '<span class="pts">' + (f[0] === "bad" ? "✕" : f[0] === "good" ? "✓" : "!") + "</span><span>" +
+        esc(f[1]) + "</span></li>";
+    }).join("") + "</ul>" +
+    '<p class="hint">الأهم من القوة: لا تكرر نفس كلمة المرور بين المواقع، وفعّل التحقق بخطوتين (2FA) في حساباتك المهمة.</p></div>';
+}
+$("pwcheck-input").addEventListener("input", function(){ analyzePassword(this.value); });
+$("pwcheck-toggle").addEventListener("click", function(){
+  var inp = $("pwcheck-input");
+  var show = inp.type === "password";
+  inp.type = show ? "text" : "password";
+  this.textContent = show ? "إخفاء" : "إظهار";
+});
+
+/* ================= 9) مولّد الهاش ================= */
+function toHex(buffer){
+  return Array.prototype.map.call(new Uint8Array(buffer), function(b){
+    return ("0" + b.toString(16)).slice(-2);
+  }).join("");
+}
+$("hash-btn").addEventListener("click", function(){
+  var text = $("hash-input").value;
+  var out = $("hash-result"), btn = $("hash-btn");
+  if(!text){ out.innerHTML = errBox("اكتب نصًا أولًا."); return; }
+  if(!(window.crypto && crypto.subtle)){
+    out.innerHTML = errBox("متصفحك لا يدعم crypto.subtle هنا — جرّب فتح الصفحة عبر https أو متصفحًا حديثًا.");
+    return;
+  }
+  setLoading(btn, true, "جارٍ الحساب…");
+  var data = new TextEncoder().encode(text);
+  var algos = ["SHA-256","SHA-384","SHA-512","SHA-1"];
+  Promise.all(algos.map(function(a){
+    return crypto.subtle.digest(a, data).then(function(buf){
+      return {algo:a, hex:toHex(buf)};
+    });
+  })).then(function(results){
+    out.innerHTML = '<div class="box"><h3>البصمات</h3>' + results.map(function(r){
+      return '<div class="hash-row"><span class="alg">' + esc(r.algo) +
+        (r.algo === "SHA-1" ? ' <span class="badge fail">ضعيف</span>' : "") + "</span>" +
+        "<code>" + esc(r.hex) + "</code>" +
+        '<button type="button" class="btn ghost small" data-copy="' + esc(r.hex) + '">نسخ</button></div>';
+    }).join("") +
+    '<p class="hint">SHA-1 مكسور أمنيًا ولا يصلح لأي استخدام حساس — معروض للمقارنة مع الأنظمة القديمة فقط. ' +
+    "الهاش وحده لا يصلح لحفظ كلمات المرور؛ الأنظمة الصحيحة تستخدم bcrypt أو Argon2 مع ملح (Salt).</p></div>";
+    Array.prototype.forEach.call(out.querySelectorAll("[data-copy]"), function(b){
+      b.addEventListener("click", function(){ copyText(b.dataset.copy, "تم نسخ الهاش ✓"); });
+    });
+    setLoading(btn, false);
+  }).catch(function(){
+    out.innerHTML = errBox("تعذّر حساب الهاش في هذا المتصفح.");
+    setLoading(btn, false);
+  });
+});
+
+/* ================= 10) التشفير وفك التشفير ================= */
+function b64Encode(str){
+  var bytes = new TextEncoder().encode(str);
+  var bin = "";
+  for(var i = 0; i < bytes.length; i += 0x8000)
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function b64Decode(str){
+  var bin = atob(str.replace(/\s+/g, ""));
+  var bytes = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder("utf-8", {fatal:true}).decode(bytes);
+}
+function hexEncode(str){
+  return Array.prototype.map.call(new TextEncoder().encode(str), function(b){
+    return ("0" + b.toString(16)).slice(-2);
+  }).join("");
+}
+function hexDecode(str){
+  var clean = str.replace(/[\s:,-]/g, "").replace(/^0x/i, "");
+  if(clean.length % 2 || /[^0-9a-f]/i.test(clean)) throw new Error("hex");
+  var bytes = new Uint8Array(clean.length / 2);
+  for(var i = 0; i < bytes.length; i++)
+    bytes[i] = parseInt(clean.substr(i * 2, 2), 16);
+  return new TextDecoder("utf-8", {fatal:true}).decode(bytes);
+}
+$("enc-btn").addEventListener("click", function(){
+  var mode = $("enc-mode").value;
+  var input = $("enc-input").value;
+  var out = $("enc-result");
+  out.innerHTML = "";
+  if(!input){ out.innerHTML = errBox("اكتب نصًا أولًا."); return; }
+  try{
+    var result;
+    if(mode === "b64-enc") result = b64Encode(input);
+    else if(mode === "b64-dec") result = b64Decode(input.trim());
+    else if(mode === "url-enc") result = encodeURIComponent(input);
+    else if(mode === "url-dec") result = decodeURIComponent(input.trim());
+    else if(mode === "hex-enc") result = hexEncode(input);
+    else if(mode === "hex-dec") result = hexDecode(input.trim());
+    $("enc-output").value = result;
+    var isArabic = /[\u0600-\u06FF]/.test(result);
+    $("enc-output").style.direction = isArabic ? "rtl" : "ltr";
+    $("enc-output").style.textAlign = isArabic ? "right" : "left";
+  }catch(e){
+    $("enc-output").value = "";
+    var msgs = {
+      "b64-dec":"هذا النص ليس Base64 صالحًا (أو نتيجته ليست نص UTF-8). تأكد من نسخه كاملًا بدون نقص.",
+      "url-dec":"ترميز URL غير صالح — فيه علامة % لا يتبعها رقمان هيكس صحيحان.",
+      "hex-dec":"هذا ليس هيكس صالحًا: يجب أن يكون أزواجًا من 0-9 وa-f فقط."
+    };
+    out.innerHTML = errBox(msgs[mode] || "تعذّر التحويل — تأكد من صيغة المدخل.");
+  }
+});
+$("enc-swap").addEventListener("click", function(){
+  var outVal = $("enc-output").value;
+  if(!outVal){ toast("ما فيه نتيجة لتبديلها بعد"); return; }
+  $("enc-input").value = outVal;
+  $("enc-output").value = "";
+  var mode = $("enc-mode").value;
+  $("enc-mode").value = mode.replace(/-enc$/, "-dec").replace(/-dec$/, function(m){
+    return mode.endsWith("-enc") ? m : "-enc";
+  });
+  toast("تم التبديل — اضغط «حوّل» للفك/التشفير العكسي");
+});
+$("enc-copy").addEventListener("click", function(){
+  copyText($("enc-output").value, "تم نسخ النتيجة ✓");
+});
+</script>
+</body>
+</html>
